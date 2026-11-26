@@ -146,6 +146,20 @@ namespace MedicalApp.Services
                     col.Item().Element(e => PatientInfoTable(e, r.PatientInfo, labels));
                 }
 
+                // Biological age (PhenoAge) — first block of the interpretation.
+                if (r.BiologicalAge != null)
+                {
+                    var (bioHead, bioImpacts, bioNotes) = PhenoAgeCalculator.Describe(r.BiologicalAge, null);
+                    col.Item().Element(e => Section(e, Loc.T("BioAgeTitle")));
+                    col.Item().Background("#EEF4EF").Border(1).BorderColor("#7A9180").Padding(8).Column(bc =>
+                    {
+                        bc.Spacing(3);
+                        if (bioHead != null) bc.Item().Text(bioHead).FontSize(11).Bold().FontColor("#2E4A37");
+                        if (bioImpacts != null) bc.Item().Text(bioImpacts).FontSize(9);
+                        foreach (var n in bioNotes) bc.Item().Text(n).FontSize(9).Italic().FontColor("#455A4C");
+                    });
+                }
+
                 // Summary — never blurred (teaser to lure the upgrade)
                 if (!string.IsNullOrWhiteSpace(r.Summary))
                 {

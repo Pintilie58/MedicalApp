@@ -113,6 +113,7 @@ namespace MedicalApp.Services
                 var pdfGen = scope.ServiceProvider.GetRequiredService<PdfReportGenerator>();
                 var compareGen = scope.ServiceProvider.GetRequiredService<CamComparePdfGenerator>();
                 var loincMatcher = scope.ServiceProvider.GetRequiredService<LoincMatcherClient>();
+                var phenoAge = scope.ServiceProvider.GetRequiredService<PhenoAgeService>();
                 var email = scope.ServiceProvider.GetRequiredService<IEmailService>();
 
                 var batch = await db.ClinicBatchRuns.FirstOrDefaultAsync(b => b.Id == batchRunId);
@@ -193,7 +194,7 @@ namespace MedicalApp.Services
                     try
                     {
                         await ProcessOneFileAsync(
-                            db, files, extractor, gemini, pdfGen, compareGen, loincMatcher, email,
+                            db, files, extractor, gemini, pdfGen, compareGen, loincMatcher, phenoAge, email,
                             clinic, user, batch, progress, path, lang, ct, precomputed);
                     }
                     catch (Exception ex)
@@ -255,6 +256,7 @@ namespace MedicalApp.Services
             PdfReportGenerator pdfGen,
             CamComparePdfGenerator compareGen,
             LoincMatcherClient loincMatcher,
+            PhenoAgeService phenoAge,
             IEmailService email,
             Clinic clinic,
             User? user,
@@ -430,6 +432,9 @@ namespace MedicalApp.Services
                 _logger.LogWarning(ex, "CAM batch {Id}: LoincMatcherClient failed (continuing without LOINC codes)", batch.Id);
                 progress.Log(Loc.T("CamBatchLogLoincUnavailable", lang));
             }
+
+            // Biological age (PhenoAge). Optional, never blocks the batch.
+            await phenoAge.EnrichAsync(result, null, lang, ct);
 
             // 3d. Re-compute every parameter's status from its value + reference
             // range, overriding whatever Gemini emitted. Gemini occasionally

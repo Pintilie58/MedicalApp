@@ -276,6 +276,7 @@ builder.Services.AddSingleton<InterpretationJobQueue>();
 builder.Services.AddScoped<InterpretationJobStore>();
 builder.Services.AddHostedService<InterpretationJobRecoveryWorker>();
 builder.Services.AddScoped<B2cInterpretationRunner>();
+builder.Services.AddSingleton<PhenoAgeService>();
 builder.Services.AddHostedService<InterpretationQueueWorker>();
 // Admin "send email to everybody": queued, resumable, outside the request.
 builder.Services.AddHostedService<BulkEmailWorker>();

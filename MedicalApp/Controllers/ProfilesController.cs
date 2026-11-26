@@ -333,6 +333,7 @@ namespace MedicalApp.Controllers
                 PatientInfo = r.PatientInfo,
                 IsFreemium = isFreemium,
                 Summary = r.Summary,
+                BiologicalAge = r.BiologicalAge,
                 Disclaimer = r.Disclaimer
             };
 

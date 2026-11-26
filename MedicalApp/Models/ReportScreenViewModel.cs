@@ -1,4 +1,4 @@
-namespace MedicalApp.Models
+﻿namespace MedicalApp.Models
 {
     /// <summary>
     /// On-screen freemium report ("Raportul tău"), the in-app twin of the DEMO PDF.
@@ -24,6 +24,7 @@ namespace MedicalApp.Models
 
         /// <summary>Never redacted — this is the teaser that sells the upgrade.</summary>
         public string? Summary { get; set; }
+        public BiologicalAgeResult? BiologicalAge { get; set; }
         public string? Disclaimer { get; set; }
 
         public List<LockableText> RiskFactors { get; set; } = new();

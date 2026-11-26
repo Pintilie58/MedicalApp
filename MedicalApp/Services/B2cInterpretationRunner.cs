@@ -39,6 +39,7 @@ namespace MedicalApp.Services
         private readonly IEmailService _emailService;
         private readonly PdfReportGenerator _pdfGenerator;
         private readonly LoincMatcherClient _loincMatcher;
+        private readonly PhenoAgeService _phenoAge;
         private readonly IAiUsageLogger _aiUsage;
         private readonly InterpretationProgressTracker _progress;
         private readonly ILogger<B2cInterpretationRunner> _logger;
@@ -51,6 +52,7 @@ namespace MedicalApp.Services
             IEmailService emailService,
             PdfReportGenerator pdfGenerator,
             LoincMatcherClient loincMatcher,
+            PhenoAgeService phenoAge,
             IAiUsageLogger aiUsage,
             InterpretationProgressTracker progress,
             ILogger<B2cInterpretationRunner> logger)
@@ -62,6 +64,7 @@ namespace MedicalApp.Services
             _emailService = emailService;
             _pdfGenerator = pdfGenerator;
             _loincMatcher = loincMatcher;
+            _phenoAge = phenoAge;
             _aiUsage = aiUsage;
             _progress = progress;
             _logger = logger;
@@ -521,6 +524,11 @@ namespace MedicalApp.Services
                     "LoincMatcherClient threw. Continuing without LOINC codes for this interpretation.");
             }
 
+            // 4b) Biological age (PhenoAge). Optional, never blocks the report.
+            var phenoSw = System.Diagnostics.Stopwatch.StartNew();
+            if (await _phenoAge.EnrichAsync(result, profile.BirthYear, languageCode, ct)) resultMutated = true;
+            timer.Add("pheno_age", phenoSw.ElapsedMilliseconds);
+
             if (resultMutated)
             {
                 rawGptResponse = JsonSerializer.Serialize(result, new JsonSerializerOptions
@@ -560,7 +568,7 @@ namespace MedicalApp.Services
             try
             {
                 var subject = $"[{job.ProfileName}] " + Loc.T("ResultEmailSubject", languageCode);
-                var htmlBody = BuildEmailBody(job.ProfileName, languageCode);
+                var htmlBody = BuildEmailBody(job.ProfileName, languageCode, result.BiologicalAge);
                 var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 var emailSw = System.Diagnostics.Stopwatch.StartNew();
 
@@ -743,13 +751,16 @@ namespace MedicalApp.Services
         private static bool LooksLikeMedicalData(string text) =>
             !string.IsNullOrWhiteSpace(text) && s_medicalValueUnit.Matches(text).Count >= 3;
 
-        private static string BuildEmailBody(string? profileName, string? languageCode)
+        private static string BuildEmailBody(string? profileName, string? languageCode, BiologicalAgeResult? bio = null)
         {
             var greeting = Loc.T("EmailGreeting", languageCode);
             var intro = Loc.T("ResultEmailIntro", languageCode);
             var attached = Loc.T("ResultEmailAttachedNote", languageCode);
             var tagline = Loc.T("Tagline", languageCode);
             var regards = Loc.T("EmailRegards", languageCode);
+            var bioHead = bio?.PhenoAge != null ? PhenoAgeCalculator.Describe(bio, languageCode).headline : null;
+            var bioLine = bioHead == null ? string.Empty
+                : $"<p style='background:#eef4ef;border-left:4px solid #4A5C50;padding:10px 14px;border-radius:6px;margin:16px 0;'><b>{System.Net.WebUtility.HtmlEncode(Loc.T("BioAgeTitle", languageCode))}</b><br/>{System.Net.WebUtility.HtmlEncode(bioHead)}</p>";
             var profileLine = string.IsNullOrWhiteSpace(profileName)
                 ? string.Empty
                 : $"<p style='background:#eef5ff;border-left:4px solid #0d47a1;padding:10px 14px;border-radius:6px;margin:16px 0;'>{string.Format(Loc.T("EmailInterpretForProfileFmt", languageCode), $"<strong>{System.Net.WebUtility.HtmlEncode(profileName)}</strong>")}</p>";
@@ -759,6 +770,7 @@ namespace MedicalApp.Services
     <p>{greeting}</p>
     {profileLine}
     <p>{intro}</p>
+    {bioLine}
     <p style='color: #6c757d; font-size: 0.9em;'>{attached}</p>
     <p style='font-style: italic; color: #0d47a1;'>{tagline}</p>
     <hr style='border: none; border-top: 1px solid #dee2e6; margin: 20px 0;' />

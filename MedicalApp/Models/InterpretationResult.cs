@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
 namespace MedicalApp.Models
 {
@@ -13,6 +13,9 @@ namespace MedicalApp.Models
 
         [JsonPropertyName("rejection_reason")]
         public string? RejectionReason { get; set; }
+
+        [JsonPropertyName("biological_age")]
+        public BiologicalAgeResult? BiologicalAge { get; set; }
 
         [JsonPropertyName("patient_info")]
         public PatientInfo? PatientInfo { get; set; }

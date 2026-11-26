@@ -386,6 +386,19 @@
                         </div>
                     }
 
+                    @if (Model.BiologicalAge != null)
+                    {
+                        var bio = MedicalApp.Services.PhenoAgeCalculator.Describe(Model.BiologicalAge, null);
+                        <div class="card mb-3 border-success" data-testid="report-biological-age">
+                            <div class="card-header bg-success-subtle fw-bold">&#129516; @Loc.T("BioAgeTitle")</div>
+                            <div class="card-body">
+                                @if (bio.headline != null) { <p class="fs-5 fw-bold mb-2" data-testid="report-biological-age-value">@bio.headline</p> }
+                                @if (bio.impacts != null) { <p class="mb-2 small">@bio.impacts</p> }
+                                @foreach (var n in bio.notes) { <p class="mb-1 small fst-italic text-muted">@n</p> }
+                            </div>
+                        </div>
+                    }
+
                     @* ---------- Summary: the teaser, always fully visible ---------- *@
                     @if (!string.IsNullOrWhiteSpace(Model.Summary))
                     {

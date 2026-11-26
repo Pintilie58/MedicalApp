@@ -1120,3 +1120,11 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - A: ProfilesController.Delete șterge și InterpretationHistories ale profilului; blocat dacă există interpretare queued/processing sau job în coadă (ErrProfileHasRunningJob, 7 limbi). Modal confirmare arată numărul de interpretări (ProfilesDeleteConfirmNote cu {0}, 7 limbi).
 - B: AdminController.DeleteUser: blocat dacă interpretare/lot CAM în curs; șterge și ClinicBatchClaims; AiUsageLogs.UserEmail → null; șterge fișierele CAM din toate folderele (Original/Sends/Sumar/Errors) prin ICamFileStore, best-effort cu log. PaymentTransactions PĂSTRATE (contabilitate).
 - Test: probe SQLite /app/llmtest/probe_delete — 16/16 PASS. Probe-urile vechi /app/probe_* erau deja nesincronizate cu ctor AdminController.
+
+## 2026-11-26 — Vârsta biologică PhenoAge (Levine 2018) — IMPLEMENTAT
+- Fișiere noi: Models/BiologicalAgeResult.cs, Services/PhenoAgeCalculator.cs (formulă deterministă C#, normalizare unități, LOINC întâi apoi nume), Services/PhenoAgeService.cs (calcul + comentariu Gemini scurt, izolat; la eșec text fix).
+- Integrat după LOINC în B2cInterpretationRunner și CamBatchService; salvat în JSON-ul interpretării (`biological_age`), deci se șterge odată cu interpretarea (GDPR).
+- Afișare: casetă la începutul raportului PDF, în ViewReport (web) și o linie în e-mail. Chei Loc BioAge* în 7 limbi.
+- Reguli: 1–2 markeri lipsă → se afișează discret care lipsesc; ≥3 lipsă → fără casetă; fără vârstă → „Nu am identificat anul nașterii în PDF-ul tău.”; CRP „< X” → rezultat „≤”; RDW-SD respins (cere RDW-CV %); limfocite absolute → % doar cu WBC.
+- Vârsta: buletin → anul nașterii din profil (CAM: doar buletin).
+- Teste: buletin Georgescu complet → 68 ani → PhenoAge 49,7 (verificat și în Python); buletin cu 2 lipsă → lipsesc ALP, leucocite; CRP<, RDW-SD, unități SI, fără vârstă — OK. Build 0 erori. Caseta web și CAM: compilate, neverificate vizual live.
