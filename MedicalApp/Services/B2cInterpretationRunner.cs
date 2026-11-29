@@ -768,6 +768,26 @@ namespace MedicalApp.Services
                 double lo = Math.Min(ins.Chrono, ins.Bio), hi = Math.Max(ins.Chrono, ins.Bio), span = mx - mn;
                 string P(double v) => Math.Max(v / span * 100, 0.5).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
                 sb.Append($"<table width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;margin:4px 0 10px;'><tr style='height:8px;'><td width='{P(lo - mn)}%' style='background:#D9E1DB;'></td><td width='{P(hi - lo)}%' style='background:{c};'></td><td width='{P(mx - hi)}%' style='background:#D9E1DB;'></td></tr></table>");
+                var bt = PhenoAgeCalculator.ImpactTable(bio, lang);
+                if (bt != null)
+                {
+                    sb.Append($"<div style='font-weight:bold;margin:10px 0 4px;color:#2E4A37;'>{H(Loc.T("BioAgeImpactTitle", lang))}</div>");
+                    sb.Append("<table width='100%' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-size:13px;background:#ffffff;'><tr>");
+                    for (int h = 0; h < bt.Value.header.Length; h++)
+                        sb.Append($"<th style='text-align:{(h == 0 ? "left" : "right")};border-bottom:2px solid #7A9180;'>{H(bt.Value.header[h])}</th>");
+                    sb.Append("</tr>");
+                    for (int i = 0; i < bt.Value.rows.Count; i++)
+                    {
+                        bool last = i == bt.Value.rows.Count - 1, refRow = i == bt.Value.rows.Count - 2;
+                        string st = last ? "font-weight:bold;background:#E3F1E7;" : refRow ? "font-style:italic;" : "";
+                        sb.Append($"<tr style='{st}'>");
+                        for (int k = 0; k < bt.Value.rows[i].Length; k++)
+                            sb.Append($"<td style='text-align:{(k == 0 ? "left" : "right")};border-bottom:1px solid #C9D6CC;'>{H(bt.Value.rows[i][k])}</td>");
+                        sb.Append("</tr>");
+                    }
+                    sb.Append("</table>");
+                    sb.Append($"<div style='font-size:12px;color:#455A4C;margin:4px 0 6px;'>{H(bt.Value.note)}</div>");
+                }
                 void List(string title, List<PhenoAgeCalculator.InsightItem> items, string color, string mark)
                 {
                     if (items.Count == 0) return;
