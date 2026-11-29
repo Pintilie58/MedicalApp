@@ -155,7 +155,27 @@ namespace MedicalApp.Services
                     {
                         bc.Spacing(3);
                         if (bioHead != null) bc.Item().Text(bioHead).FontSize(11).Bold().FontColor("#2E4A37");
-                        if (bioImpacts != null) bc.Item().Text(bioImpacts).FontSize(9);
+                        var bt = PhenoAgeCalculator.ImpactTable(r.BiologicalAge, null);
+                        if (bt != null)
+                        {
+                            bc.Item().PaddingTop(3).Text(Loc.T("BioAgeImpactTitle")).FontSize(9).Bold().FontColor("#2E4A37");
+                            bc.Item().Table(t =>
+                            {
+                                t.ColumnsDefinition(c => { c.RelativeColumn(4); c.RelativeColumn(2); c.RelativeColumn(2); c.RelativeColumn(1.2f); });
+                                foreach (var h in bt.Value.header)
+                                    t.Cell().BorderBottom(1).BorderColor("#7A9180").PaddingVertical(2).Text(h).FontSize(8.5f).Bold();
+                                for (int i = 0; i < bt.Value.rows.Count; i++)
+                                {
+                                    bool last = i == bt.Value.rows.Count - 1, refRow = i == bt.Value.rows.Count - 2;
+                                    foreach (var cell in bt.Value.rows[i])
+                                    {
+                                        var tx = t.Cell().BorderBottom(0.5f).BorderColor("#C9D6CC").PaddingVertical(1.5f).Text(cell).FontSize(8.5f);
+                                        if (last) tx.Bold(); else if (refRow) tx.Italic();
+                                    }
+                                }
+                            });
+                            bc.Item().Text(bt.Value.note).FontSize(8).FontColor("#455A4C");
+                        }
                         foreach (var n in bioNotes) bc.Item().Text(n).FontSize(9).Italic().FontColor("#455A4C");
                     });
                 }

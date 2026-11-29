@@ -1128,3 +1128,8 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Reguli: 1–2 markeri lipsă → se afișează discret care lipsesc; ≥3 lipsă → fără casetă; fără vârstă → „Nu am identificat anul nașterii în PDF-ul tău.”; CRP „< X” → rezultat „≤”; RDW-SD respins (cere RDW-CV %); limfocite absolute → % doar cu WBC.
 - Vârsta: buletin → anul nașterii din profil (CAM: doar buletin).
 - Teste: buletin Georgescu complet → 68 ani → PhenoAge 49,7 (verificat și în Python); buletin cu 2 lipsă → lipsesc ALP, leucocite; CRP<, RDW-SD, unități SI, fără vârstă — OK. Build 0 erori. Caseta web și CAM: compilate, neverificate vizual live.
+
+## 2026-11-29 — PhenoAge: corecție afișare impact
+- Cauza „−18,3 vs −8,1”: impactul era măsurat față de un om de referință de aceeași vârstă (valori tipice sănătoase), care după formulă are deja ~57,9 ani la 68 ani (−10,2); rândul nu era afișat. MCV era ascuns (impact 0,0 < pragul 0,1).
+- Fix: tabel (web + PDF) cu toți 9 markerii (valoare, contribuție ani, pondere %), rând „Om de referință de vârsta ta”, rând total = diferența; rândurile se adună exact. Notă explicativă. Chei Loc noi BioAgeCol*/RefRow/TotalRow/TableNote în 7 limbi. Metodă `PhenoAgeCalculator.ImpactTable`.
+- Formula PhenoAge e liniară în xb → contribuțiile sunt exact aditive. Build 0 erori; PDF verificat vizual.

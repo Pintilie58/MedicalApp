@@ -78,9 +78,6 @@ namespace MedicalApp.Services
                 headline = $"{Loc.T("BioAgeChrono", lang)}: {b.ChronologicalAge?.ToString("0.#", ci)} {y}  →  "
                          + $"{Loc.T("BioAgeBio", lang)}: {(b.IsUpperBound ? "≤ " : "")}{b.PhenoAge?.ToString("0.0", ci)} {y}  "
                          + $"({b.DeltaYears?.ToString("+0.0;−0.0;0.0", ci)} {y})";
-                impacts = Loc.T("BioAgeImpactTitle", lang) + ": " + string.Join(" · ", b.Markers
-                    .Where(m => Math.Abs(m.ImpactYears) >= 0.1).OrderByDescending(m => Math.Abs(m.ImpactYears))
-                    .Select(m => $"{MarkerName(m.Key, lang)} {m.ImpactYears.ToString("+0.0;−0.0", ci)} {y} ({m.ImpactPct:0}%) {(m.ImpactYears > 0 ? "↑" : "↓")}"));
                 if (b.IsUpperBound) notes.Add(Loc.T("BioAgeUpperNote", lang));
                 notes.Add(string.IsNullOrWhiteSpace(b.Comment) ? Loc.T("BioAgeFallback", lang) : b.Comment!);
             }
@@ -93,6 +90,28 @@ namespace MedicalApp.Services
             }
             notes.Add(Loc.T("BioAgeDisclaimer", lang));
             return (headline, impacts, notes);
+        }
+
+        // Impact table: 9 marker rows (all, even 0,0), reference-person row, total row. Rows add up exactly to the total.
+        public static (string[] header, List<string[]> rows, string note)? ImpactTable(BiologicalAgeResult b, string? lang)
+        {
+            if (b.Status != "ok" || b.PhenoAge == null || b.ChronologicalAge == null || b.DeltaYears == null) return null;
+            lang ??= CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            var ci = CultureInfo.GetCultureInfo(lang == "en" ? "en-US" : "ro-RO");
+            string y = Loc.T("BioAgeYears", lang);
+            string Yrs(double v) => $"{v.ToString("+0.0;−0.0;0.0", ci)} {y}";
+            var ms = b.Markers.OrderByDescending(m => Math.Abs(m.ImpactYears)).ToList();
+            double sum = ms.Sum(m => Math.Round(m.ImpactYears, 1));
+            double baseline = Math.Round(b.DeltaYears.Value - sum, 1);
+            double absSum = ms.Sum(m => Math.Abs(m.ImpactYears));
+            var pcts = ms.Select(m => absSum > 0 ? (int)Math.Round(Math.Abs(m.ImpactYears) / absSum * 100) : 0).ToList();
+            if (absSum > 0 && pcts.Count > 0) pcts[0] += 100 - pcts.Sum();
+            var rows = ms.Select((m, i) => new[] { MarkerName(m.Key, lang), $"{m.Value.ToString("0.##", ci)} {m.Unit}".Trim(), Yrs(Math.Round(m.ImpactYears, 1)), $"{pcts[i]}%" }).ToList();
+            rows.Add(new[] { Loc.T("BioAgeRefRow", lang), "", Yrs(baseline), "" });
+            rows.Add(new[] { Loc.T("BioAgeTotalRow", lang), "", Yrs(b.DeltaYears.Value), "" });
+            var header = new[] { Loc.T("BioAgeColMarker", lang), Loc.T("BioAgeColValue", lang), Loc.T("BioAgeColYears", lang), Loc.T("BioAgeColWeight", lang) };
+            string note = string.Format(Loc.T("BioAgeTableNote", lang), b.ChronologicalAge.Value.ToString("0.#", ci), (b.ChronologicalAge.Value + baseline).ToString("0.0", ci));
+            return (header, rows, note);
         }
 
         public static string MarkerName(string key, string? lang) =>
@@ -170,7 +189,7 @@ namespace MedicalApp.Services
             foreach (var m in res.Markers)
             {
                 var alt = new Dictionary<string, double>(values) { [m.Key] = Reference[m.Key] };
-                m.ImpactYears = Math.Round(pheno - Compute(alt, age.Value), 1);
+                m.ImpactYears = Math.Round(pheno - Compute(alt, age.Value), 2);
                 total += Math.Abs(pheno - Compute(alt, age.Value));
             }
             foreach (var m in res.Markers)
