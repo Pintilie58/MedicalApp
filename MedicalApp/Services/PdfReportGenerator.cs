@@ -155,6 +155,35 @@ namespace MedicalApp.Services
                     {
                         bc.Spacing(3);
                         if (bioHead != null) bc.Item().Text(bioHead).FontSize(11).Bold().FontColor("#2E4A37");
+                        var ins = PhenoAgeCalculator.Insights(r.BiologicalAge, null);
+                        var insColor = ins != null && ins.Younger ? "#2E7D4F" : "#C77700";
+                        if (ins != null)
+                        {
+                            bc.Item().Background(ins.Younger ? "#E3F1E7" : "#FFF1DC").PaddingVertical(4).PaddingHorizontal(6)
+                                .Text(ins.Encouragement).FontSize(10).Bold().FontColor(insColor);
+                            var (mn, mx) = PhenoAgeCalculator.BandScale(ins.Chrono, ins.Bio);
+                            double lo = Math.Min(ins.Chrono, ins.Bio), hi = Math.Max(ins.Chrono, ins.Bio);
+                            float L = (float)Math.Max(lo - mn, 0.01), W = (float)Math.Max(hi - lo, 0.3), R = (float)Math.Max(mx - hi, 0.01);
+                            bc.Item().PaddingTop(4).Height(7).Row(row =>
+                            {
+                                row.RelativeItem(L).Background("#D9E1DB");
+                                row.RelativeItem(W).Background(insColor);
+                                row.RelativeItem(R).Background("#D9E1DB");
+                            });
+                            var ciP = System.Globalization.CultureInfo.CurrentUICulture;
+                            string bioLbl = $"{Loc.T("BioAgeBio")}: {ins.Bio.ToString("0.0", ciP)}", chrLbl = $"{Loc.T("BioAgeChrono")}: {ins.Chrono.ToString("0.#", ciP)}";
+                            bc.Item().Row(row =>
+                            {
+                                row.ConstantItem(18).Text(mn.ToString("0")).FontSize(7).FontColor("#7A9180");
+                                row.RelativeItem().Text(t =>
+                                {
+                                    t.AlignCenter();
+                                    t.Span((ins.Younger ? bioLbl : chrLbl) + "     |     ").FontSize(8).FontColor(ins.Younger ? insColor : "#455A4C").Bold();
+                                    t.Span(ins.Younger ? chrLbl : bioLbl).FontSize(8).FontColor(ins.Younger ? "#455A4C" : insColor).Bold();
+                                });
+                                row.ConstantItem(18).AlignRight().Text(mx.ToString("0")).FontSize(7).FontColor("#7A9180");
+                            });
+                        }
                         var bt = PhenoAgeCalculator.ImpactTable(r.BiologicalAge, null);
                         if (bt != null)
                         {
@@ -176,7 +205,30 @@ namespace MedicalApp.Services
                             });
                             bc.Item().Text(bt.Value.note).FontSize(8).FontColor("#455A4C");
                         }
+                        if (ins != null)
+                        {
+                            void Items(string title, List<PhenoAgeCalculator.InsightItem> items, string color)
+                            {
+                                if (items.Count == 0) return;
+                                bc.Item().PaddingTop(5).Text(title).FontSize(9.5f).Bold().FontColor("#2E4A37");
+                                foreach (var it in items)
+                                    bc.Item().PaddingTop(2).Row(row =>
+                                    {
+                                        row.ConstantItem(12).PaddingTop(3).Width(7).Height(7).Background(color);
+                                        row.RelativeItem().Column(ic =>
+                                        {
+                                            ic.Item().Text(t => { t.Span(it.Title).FontSize(9).Bold(); t.Span("  " + it.Years).FontSize(8.5f).FontColor(color).Bold(); });
+                                            ic.Item().Text(it.Text).FontSize(8.5f);
+                                            if (it.Gain != null) ic.Item().Text(it.Gain).FontSize(8.5f).Italic().FontColor("#2E7D4F");
+                                        });
+                                    });
+                            }
+                            Items(ins.FavTitle, ins.Favorable, "#2E7D4F");
+                            Items(ins.AttTitle, ins.Attention, "#C77700");
+                            if (ins.Attention.Count > 0) bc.Item().PaddingTop(2).Text(ins.AttNote).FontSize(8).Italic().FontColor("#6B7B70");
+                        }
                         foreach (var n in bioNotes) bc.Item().Text(n).FontSize(9).Italic().FontColor("#455A4C");
+                        if (ins != null) bc.Item().PaddingTop(4).Text(PhenoAgeTexts.T("about", System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)).FontSize(6.5f).FontColor("#7A8A80");
                     });
                 }
 

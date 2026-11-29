@@ -114,6 +114,52 @@ namespace MedicalApp.Services
             return (header, rows, note);
         }
 
+        public record InsightItem(string Key, string Title, string Years, string Text, string? Gain);
+        public record BioInsights(string Encouragement, bool Younger, double Chrono, double Bio,
+            string FavTitle, List<InsightItem> Favorable, string AttTitle, List<InsightItem> Attention, string AttNote);
+
+        private static readonly Dictionary<string, string> RefUnit = new()
+        {
+            ["albumin"] = "g/L", ["creatinine"] = "µmol/L", ["glucose"] = "mmol/L", ["crp"] = "mg/dL", ["lymphocytes"] = "%",
+            ["mcv"] = "fL", ["rdw"] = "%", ["alp"] = "U/L", ["wbc"] = "10⁹/L"
+        };
+
+        // Structured explanation: encouragement, favourable markers, markers worth attention (+ "what you could gain").
+        public static BioInsights? Insights(BiologicalAgeResult b, string? lang)
+        {
+            if (b.Status != "ok" || b.PhenoAge == null || b.ChronologicalAge == null || b.DeltaYears == null) return null;
+            lang ??= CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            var ci = CultureInfo.GetCultureInfo(lang == "en" ? "en-US" : "ro-RO");
+            string y = Loc.T("BioAgeYears", lang);
+            double d = b.DeltaYears.Value;
+            string enc = d <= -1 ? string.Format(PhenoAgeTexts.T("younger", lang), Math.Abs(d).ToString("0.0", ci))
+                       : d >= 1 ? string.Format(PhenoAgeTexts.T("older", lang), d.ToString("0.0", ci))
+                       : PhenoAgeTexts.T("equal", lang);
+            var ordered = b.Markers.Select(m => (m, v: Math.Round(m.ImpactYears, 1))).OrderByDescending(x => Math.Abs(x.v)).ToList();
+            var fav = ordered.Where(x => x.v <= -0.1).Select(x =>
+            {
+                var t = PhenoAgeTexts.Marker(x.m.Key, lang);
+                return new InsightItem(x.m.Key, t.Title, $"{x.v.ToString("+0.0;−0.0", ci)} {y}", t.Favorable, null);
+            }).ToList();
+            var att = ordered.Where(x => x.v >= 0.1).Select(x =>
+            {
+                var t = PhenoAgeTexts.Marker(x.m.Key, lang);
+                string refv = $"{Reference[x.m.Key].ToString("0.##", ci)} {RefUnit[x.m.Key]}";
+                string gain = string.Format(PhenoAgeTexts.T("gain", lang), refv, x.v.ToString("0.0", ci));
+                return new InsightItem(x.m.Key, t.Title, $"{x.v.ToString("+0.0;−0.0", ci)} {y}", t.Attention, gain);
+            }).ToList();
+            return new BioInsights(enc, d < 0, b.ChronologicalAge.Value, b.PhenoAge.Value,
+                PhenoAgeTexts.T("fav", lang), fav, PhenoAgeTexts.T("att", lang), att, PhenoAgeTexts.T("attNote", lang));
+        }
+
+        // Scale for the chronological-vs-biological band, rounded to decades around both ages.
+        public static (double min, double max) BandScale(double chrono, double bio)
+        {
+            double min = Math.Max(0, Math.Floor((Math.Min(chrono, bio) - 5) / 10) * 10);
+            double max = Math.Ceiling((Math.Max(chrono, bio) + 5) / 10) * 10;
+            return (min, max);
+        }
+
         public static string MarkerName(string key, string? lang) =>
             Display.TryGetValue(key, out var d) ? (lang == "ro" ? d.ro : d.en) : key;
 

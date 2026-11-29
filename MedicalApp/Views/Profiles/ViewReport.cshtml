@@ -393,6 +393,26 @@
                             <div class="card-header bg-success-subtle fw-bold">&#129516; @Loc.T("BioAgeTitle")</div>
                             <div class="card-body">
                                 @if (bio.headline != null) { <p class="fs-5 fw-bold mb-2" data-testid="report-biological-age-value">@bio.headline</p> }
+                                @{ var ins = MedicalApp.Services.PhenoAgeCalculator.Insights(Model.BiologicalAge, null); }
+                                @if (ins != null)
+                                {
+                                    var bandColor = ins.Younger ? "#2E7D4F" : "#C77700";
+                                    var (bmin, bmax) = MedicalApp.Services.PhenoAgeCalculator.BandScale(ins.Chrono, ins.Bio);
+                                    string Pos(double v) => ((v - bmin) / (bmax - bmin) * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                                    var bLo = Math.Min(ins.Chrono, ins.Bio); var bHi = Math.Max(ins.Chrono, ins.Bio);
+                                    var ciUi = System.Globalization.CultureInfo.CurrentUICulture;
+                                    <div class="rounded-3 px-3 py-2 mb-3 fw-semibold" style="background:@(ins.Younger ? "#E3F1E7" : "#FFF1DC");color:@bandColor" data-testid="report-biological-age-encouragement">@ins.Encouragement</div>
+                                    <div class="position-relative mb-4 mx-3" style="height:64px" data-testid="report-biological-age-band">
+                                        <div class="position-absolute small fw-bold text-nowrap" style="left:@Pos(ins.Bio)%;top:0;transform:translateX(-50%);color:@bandColor">@Loc.T("BioAgeBio"): @ins.Bio.ToString("0.0", ciUi)</div>
+                                        <div class="position-absolute" style="left:0;right:0;top:26px;height:10px;background:#E5EAE6;border-radius:5px"></div>
+                                        <div class="position-absolute" style="left:@Pos(bLo)%;width:calc(@Pos(bHi)% - @Pos(bLo)%);top:26px;height:10px;background:@bandColor;border-radius:5px;opacity:.85"></div>
+                                        <div class="position-absolute rounded-circle border border-2 border-white" style="left:@Pos(ins.Bio)%;top:22px;width:18px;height:18px;transform:translateX(-50%);background:@bandColor"></div>
+                                        <div class="position-absolute rounded-circle border border-2 border-white" style="left:@Pos(ins.Chrono)%;top:22px;width:18px;height:18px;transform:translateX(-50%);background:#4A5C50"></div>
+                                        <div class="position-absolute small text-muted text-nowrap" style="left:@Pos(ins.Chrono)%;top:44px;transform:translateX(-50%)">@Loc.T("BioAgeChrono"): @ins.Chrono.ToString("0.#", ciUi)</div>
+                                        <div class="position-absolute small text-muted" style="left:0;top:44px;transform:translateX(-50%)">@bmin</div>
+                                        <div class="position-absolute small text-muted" style="right:0;top:44px;transform:translateX(50%)">@bmax</div>
+                                    </div>
+                                }
                                 @{ var bt = MedicalApp.Services.PhenoAgeCalculator.ImpactTable(Model.BiologicalAge, null); }
                                 @if (bt != null)
                                 {
@@ -412,7 +432,37 @@
                                     </table>
                                     <p class="mb-2 small text-muted">@bt.Value.note</p>
                                 }
+                                @if (ins != null && ins.Favorable.Count > 0)
+                                {
+                                    <div class="fw-bold mt-3 mb-2" data-testid="report-biological-age-favorable">@ins.FavTitle</div>
+                                    @foreach (var it in ins.Favorable)
+                                    {
+                                        <div class="d-flex gap-2 mb-2">
+                                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 mt-1" style="width:20px;height:20px;border:2px solid #2E7D4F;color:#2E7D4F;font-size:.7rem;font-weight:700">&#10003;</span>
+                                            <div><div class="fw-semibold">@it.Title <span class="small text-success ms-1">@it.Years</span></div><div class="small">@it.Text</div></div>
+                                        </div>
+                                    }
+                                }
+                                @if (ins != null && ins.Attention.Count > 0)
+                                {
+                                    <hr class="my-3" />
+                                    <div class="fw-bold mb-2" data-testid="report-biological-age-attention">@ins.AttTitle</div>
+                                    @foreach (var it in ins.Attention)
+                                    {
+                                        <div class="d-flex gap-2 mb-2">
+                                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 mt-1" style="width:20px;height:20px;border:2px solid #C77700;color:#C77700;font-size:.75rem;font-weight:700">!</span>
+                                            <div>
+                                                <div class="fw-semibold">@it.Title <span class="small ms-1" style="color:#C77700">@it.Years</span></div>
+                                                <div class="small">@it.Text</div>
+                                                @if (it.Gain != null) { <div class="small fst-italic mt-1" style="color:#2E7D4F">@it.Gain</div> }
+                                            </div>
+                                        </div>
+                                    }
+                                    <div class="small text-muted mb-2">@ins.AttNote</div>
+                                }
+                                @if (ins != null) { <hr class="my-3" /> }
                                 @foreach (var n in bio.notes) { <p class="mb-1 small fst-italic text-muted">@n</p> }
+                                @if (ins != null) { <p class="mt-2 mb-0 text-muted" style="font-size:.7rem;line-height:1.35" data-testid="report-biological-age-about">@MedicalApp.Services.PhenoAgeTexts.T("about", System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</p> }
                             </div>
                         </div>
                     }

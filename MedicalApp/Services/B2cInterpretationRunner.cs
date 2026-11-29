@@ -751,6 +751,43 @@ namespace MedicalApp.Services
         private static bool LooksLikeMedicalData(string text) =>
             !string.IsNullOrWhiteSpace(text) && s_medicalValueUnit.Matches(text).Count >= 3;
 
+        // Biological-age block for the result e-mail (inline styles only, e-mail safe).
+        private static string BuildBioAgeEmailHtml(BiologicalAgeResult bio, string headline, string? lang)
+        {
+            static string H(string? x) => System.Net.WebUtility.HtmlEncode(x ?? "");
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<div style='background:#eef4ef;border:1px solid #7A9180;padding:12px 14px;border-radius:8px;margin:16px 0;'>");
+            sb.Append($"<div style='font-weight:bold;color:#2E4A37;margin-bottom:6px;'>{H(Loc.T("BioAgeTitle", lang))}</div>");
+            sb.Append($"<div style='font-weight:bold;font-size:15px;margin-bottom:8px;'>{H(headline)}</div>");
+            var ins = PhenoAgeCalculator.Insights(bio, lang);
+            if (ins != null)
+            {
+                var c = ins.Younger ? "#2E7D4F" : "#C77700";
+                sb.Append($"<div style='background:{(ins.Younger ? "#E3F1E7" : "#FFF1DC")};color:{c};font-weight:bold;padding:6px 10px;border-radius:6px;margin-bottom:8px;'>{H(ins.Encouragement)}</div>");
+                var (mn, mx) = PhenoAgeCalculator.BandScale(ins.Chrono, ins.Bio);
+                double lo = Math.Min(ins.Chrono, ins.Bio), hi = Math.Max(ins.Chrono, ins.Bio), span = mx - mn;
+                string P(double v) => Math.Max(v / span * 100, 0.5).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+                sb.Append($"<table width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;margin:4px 0 10px;'><tr style='height:8px;'><td width='{P(lo - mn)}%' style='background:#D9E1DB;'></td><td width='{P(hi - lo)}%' style='background:{c};'></td><td width='{P(mx - hi)}%' style='background:#D9E1DB;'></td></tr></table>");
+                void List(string title, List<PhenoAgeCalculator.InsightItem> items, string color, string mark)
+                {
+                    if (items.Count == 0) return;
+                    sb.Append($"<div style='font-weight:bold;margin:10px 0 4px;color:#2E4A37;'>{H(title)}</div>");
+                    foreach (var it in items)
+                    {
+                        sb.Append($"<div style='margin:0 0 6px;'><span style='color:{color};font-weight:bold;'>{mark}</span> <b>{H(it.Title)}</b> <span style='color:{color};'>{H(it.Years)}</span><br/><span style='font-size:13px;'>{H(it.Text)}</span>");
+                        if (it.Gain != null) sb.Append($"<br/><i style='font-size:13px;color:#2E7D4F;'>{H(it.Gain)}</i>");
+                        sb.Append("</div>");
+                    }
+                }
+                List(ins.FavTitle, ins.Favorable, "#2E7D4F", "&#10003;");
+                List(ins.AttTitle, ins.Attention, "#C77700", "!");
+                if (ins.Attention.Count > 0) sb.Append($"<div style='font-size:12px;color:#6B7B70;font-style:italic;'>{H(ins.AttNote)}</div>");
+                sb.Append($"<div style='font-size:10px;color:#7A8A80;margin-top:10px;line-height:1.35;'>{H(PhenoAgeTexts.T("about", lang ?? "ro"))}</div>");
+            }
+            sb.Append("</div>");
+            return sb.ToString();
+        }
+
         private static string BuildEmailBody(string? profileName, string? languageCode, BiologicalAgeResult? bio = null)
         {
             var greeting = Loc.T("EmailGreeting", languageCode);
@@ -759,8 +796,7 @@ namespace MedicalApp.Services
             var tagline = Loc.T("Tagline", languageCode);
             var regards = Loc.T("EmailRegards", languageCode);
             var bioHead = bio?.PhenoAge != null ? PhenoAgeCalculator.Describe(bio, languageCode).headline : null;
-            var bioLine = bioHead == null ? string.Empty
-                : $"<p style='background:#eef4ef;border-left:4px solid #4A5C50;padding:10px 14px;border-radius:6px;margin:16px 0;'><b>{System.Net.WebUtility.HtmlEncode(Loc.T("BioAgeTitle", languageCode))}</b><br/>{System.Net.WebUtility.HtmlEncode(bioHead)}</p>";
+            var bioLine = bioHead == null ? string.Empty : BuildBioAgeEmailHtml(bio!, bioHead, languageCode);
             var profileLine = string.IsNullOrWhiteSpace(profileName)
                 ? string.Empty
                 : $"<p style='background:#eef5ff;border-left:4px solid #0d47a1;padding:10px 14px;border-radius:6px;margin:16px 0;'>{string.Format(Loc.T("EmailInterpretForProfileFmt", languageCode), $"<strong>{System.Net.WebUtility.HtmlEncode(profileName)}</strong>")}</p>";
