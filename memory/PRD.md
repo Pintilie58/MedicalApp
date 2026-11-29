@@ -1133,3 +1133,4 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Cauza „−18,3 vs −8,1”: impactul era măsurat față de un om de referință de aceeași vârstă (valori tipice sănătoase), care după formulă are deja ~57,9 ani la 68 ani (−10,2); rândul nu era afișat. MCV era ascuns (impact 0,0 < pragul 0,1).
 - Fix: tabel (web + PDF) cu toți 9 markerii (valoare, contribuție ani, pondere %), rând „Om de referință de vârsta ta”, rând total = diferența; rândurile se adună exact. Notă explicativă. Chei Loc noi BioAgeCol*/RefRow/TotalRow/TableNote în 7 limbi. Metodă `PhenoAgeCalculator.ImpactTable`.
 - Formula PhenoAge e liniară în xb → contribuțiile sunt exact aditive. Build 0 erori; PDF verificat vizual.
+- 2026-11-29: rând redenumit „Efectul formulei la vârsta ta” + notă mai clară (7 limbi). Valorile de referință pentru contribuții sunt convenționale (fixe, definite în app, nu din Levine 2018), aceleași pentru orice vârstă/sex.
