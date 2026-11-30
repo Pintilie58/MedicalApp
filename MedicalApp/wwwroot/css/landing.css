@@ -1668,3 +1668,7 @@ body.landing-body .land-footer p { color: rgba(255, 255, 255, 0.85); }
 .bio-motto { background: #E3F1E7; color: #2E4A37; font-weight: 800; text-align: center; border-radius: 10px; padding: 10px; margin: 10px 0; }
 .bio-small { font-size: .7rem; color: #6B7B70; margin: 0 0 4px; line-height: 1.35; }
 .bio-disc { font-style: italic; margin-top: 8px; margin-bottom: 0; }
+
+.land-new-pill { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: #2E7D4F; color: #fff;
+  font-size: .68rem; font-weight: 800; font-style: italic; transform: rotate(-4deg); vertical-align: 2px; animation: bioPulse 2.4s ease-in-out infinite; }
+.land-nav-bio, .land-foot-bio { font-weight: 700; }
