@@ -8,8 +8,9 @@ def icon(m):
     name = m.group(1)
     svg = (root / "assets" / f"{name}.svg").read_text()
     svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
-    if name == "qr":
-        svg = re.sub(r"<\?xml.*?\?>", "", svg).replace('width="25mm" height="25mm"', "").replace("<path", '<path fill="#3A4A40"')
+    if name.startswith("qr"):
+        svg = re.sub(r"<\?xml.*?\?>", "", svg)
+        svg = re.sub(r'width="\d+mm" height="\d+mm"', "", svg, count=1).replace("<path", '<path fill="#3A4A40"')
     return svg
 
 (root / "flyer.html").write_text(re.sub(r"\{\{([a-z0-9-]+)\}\}", icon, html))

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px}
+body{font-family:'Plus Jakarta Sans',sans-serif;color:#1f2d24;background:#FAF8F2;position:relative;overflow:hidden}
+.blob{position:absolute;border-radius:50%}
+.b1{width:620px;height:620px;right:-200px;top:-220px;background:#E3F1E7}
+.b2{width:300px;height:300px;left:-120px;bottom:180px;background:#FCEEEB}
+.wrap{position:absolute;inset:0;padding:64px 70px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font-family:'Outfit';font-weight:700;font-size:34px}
+.mark{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#657A6B,#4A5C50);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.sticker{display:inline-block;margin-top:46px;transform:rotate(-4deg);background:linear-gradient(135deg,#2E7D4F,#3fa56a);color:#fff;font-family:'Outfit';font-weight:800;font-style:italic;font-size:58px;padding:14px 34px;border-radius:18px;box-shadow:0 14px 34px rgba(46,125,79,.35)}
+h1{margin-top:34px;font-family:'Outfit';font-weight:800;font-size:64px;line-height:1.05;letter-spacing:-1px}
+h1 em{font-style:normal;color:#2E7D4F}
+.sub{margin-top:16px;font-size:27px;color:#4A5C50;max-width:860px;line-height:1.35}
+.card{margin-top:34px;background:#fff;border:3px solid #2E7D4F;border-radius:26px;padding:28px 34px;position:relative;box-shadow:0 16px 40px rgba(74,92,80,.12)}
+.tag{position:absolute;top:-18px;left:28px;background:#C77700;color:#fff;font-weight:700;font-size:19px;padding:4px 16px;border-radius:14px}
+.ages{display:flex;align-items:flex-end;gap:26px;font-family:'Outfit'}
+.ages span{display:block;font-family:'Plus Jakarta Sans';font-size:20px;color:#5b6e62;margin-bottom:2px}
+.ages b{font-size:76px;line-height:1;font-weight:800}
+.ages .g{color:#2E7D4F}.ages .ar{font-size:54px;color:#7A9180;padding-bottom:8px}
+.ages .d{margin-left:auto;align-self:center;background:#2E7D4F;color:#fff;font-weight:800;font-size:34px;padding:10px 24px;border-radius:40px}
+.band{position:relative;height:16px;background:#E5EAE6;border-radius:8px;margin:26px 8px 6px}
+.fill{position:absolute;left:30%;width:32%;top:0;bottom:0;background:#2E7D4F;border-radius:8px}
+.dot{position:absolute;top:-7px;width:30px;height:30px;border-radius:50%;border:4px solid #fff;transform:translateX(-50%)}
+.d1{left:30%;background:#2E7D4F}.d2{left:62%;background:#4A5C50}
+.note{font-size:17px;color:#6B7B70;font-style:italic;margin-top:8px}
+.bottom{position:absolute;left:70px;right:70px;bottom:56px;display:flex;align-items:center;gap:30px}
+.qr{width:170px;height:170px;background:#fff;border-radius:18px;padding:12px;flex:none;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.qr svg{width:100%;height:100%}
+.cta b{display:block;font-family:'Outfit';font-size:34px;line-height:1.15}
+.url{display:inline-block;margin-top:12px;background:#C25436;color:#fff;font-family:'Outfit';font-weight:700;font-size:30px;padding:8px 24px;border-radius:40px}
+.cta small{display:block;margin-top:12px;font-size:17px;color:#6B7B70;font-style:italic}
+</style></head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="wrap">
+  <div class="top"><div class="brand"><span class="mark">M+</span>MyMedicalApp.NET</div></div>
+  <div class="sticker">✨ NOU!! Vârsta biologică!</div>
+  <h1>Cât de <em>tânăr</em> este, de fapt, organismul tău?</h1>
+  <p class="sub">Din 9 analize uzuale de sânge și vârsta ta, calculăm vârsta biologică prin metoda științifică PhenoAge (Levine, 2018).</p>
+  <div class="card">
+    <span class="tag">Exemplu de rezultat</span>
+    <div class="ages">
+      <div><span>Vârsta din buletin</span><b>68</b></div>
+      <div class="ar">→</div>
+      <div><span>Vârsta biologică</span><b class="g">49,7</b></div>
+      <div class="d">−18,3 ani</div>
+    </div>
+    <div class="band"><div class="fill"></div><span class="dot d1"></span><span class="dot d2"></span></div>
+    <div class="note">Exemplu ilustrativ, cu valori fictive.</div>
+  </div>
+</div>
+<div class="bottom">
+  <div class="qr">{{qr-bio}}</div>
+  <div class="cta"><b>Încarcă buletinul de analize<br>și află-ți vârsta biologică</b><span class="url">www.MyMedicalApp.Net</span>
+  <small>Estimare statistică, nu diagnostic medical.</small></div>
+</div>
+</body></html>
