@@ -155,6 +155,43 @@ namespace MedicalApp.Services
                     {
                         bc.Spacing(3);
                         if (bioHead != null) bc.Item().Text(bioHead).FontSize(11).Bold().FontColor("#2E4A37");
+                        var promo = PhenoAgeCalculator.Promo(r.BiologicalAge, null);
+                        if (promo != null)
+                        {
+                            bc.Item().Text(promo.Title).FontSize(13).Bold().FontColor("#2E4A37");
+                            bc.Item().Text(promo.Lead).FontSize(10).Bold();
+                            bc.Item().PaddingTop(3).Background("#F4F8F5").Border(0.5f).BorderColor("#C9D6CC").Padding(6).Column(cc =>
+                            {
+                                cc.Spacing(3);
+                                cc.Item().Text($"{promo.Have}  ({promo.PresentCount}/9)").FontSize(9.5f).Bold().FontColor("#2E4A37");
+                                cc.Item().Table(t =>
+                                {
+                                    t.ColumnsDefinition(c => { c.RelativeColumn(); c.RelativeColumn(); c.RelativeColumn(); });
+                                    foreach (var ch in promo.Checklist)
+                                        t.Cell().Padding(2).Row(row =>
+                                        {
+                                            row.ConstantItem(11).PaddingTop(2.5f).Width(7).Height(7).Background(ch.Present ? "#2E7D4F" : "#FFFFFF").Border(1).BorderColor(ch.Present ? "#2E7D4F" : "#C77700");
+                                            row.RelativeItem().Text(t2 =>
+                                            {
+                                                t2.Span(ch.Name).FontSize(8.5f).Bold();
+                                                t2.Span($"  {(ch.Present ? promo.PresentLbl : promo.MissingLbl)}").FontSize(7).FontColor(ch.Present ? "#2E7D4F" : "#C77700");
+                                            });
+                                        });
+                                });
+                            });
+                            bc.Item().PaddingTop(3).Text(promo.Need).FontSize(10).Bold().FontColor("#C77700");
+                            bc.Item().Text(promo.Add).FontSize(10).Bold();
+                            if (promo.RdwNote != null) bc.Item().Text(promo.RdwNote).FontSize(8.5f).Italic().FontColor("#455A4C");
+                            bc.Item().PaddingTop(3).Text(promo.P1).FontSize(9.5f);
+                            bc.Item().Text(promo.P2).FontSize(9.5f);
+                            bc.Item().Text(promo.P3).FontSize(9.5f);
+                            foreach (var bl in promo.Bullets)
+                                bc.Item().PaddingLeft(8).Row(row => { row.ConstantItem(9).Text("•").FontSize(9.5f); row.RelativeItem().Text(bl).FontSize(9.5f); });
+                            bc.Item().PaddingTop(4).Background("#E3F1E7").Padding(5).AlignCenter().Text(promo.Motto).FontSize(10).Bold().FontColor("#2E4A37");
+                            bc.Item().PaddingTop(3).Text(promo.Small1).FontSize(6.5f).FontColor("#7A8A80");
+                            bc.Item().Text(promo.Small2).FontSize(6.5f).FontColor("#7A8A80");
+                            bc.Item().Text(promo.Disclaimer).FontSize(9).Italic().FontColor("#455A4C");
+                        }
                         var ins = PhenoAgeCalculator.Insights(r.BiologicalAge, null);
                         var insColor = ins != null && ins.Younger ? "#2E7D4F" : "#C77700";
                         if (ins != null)

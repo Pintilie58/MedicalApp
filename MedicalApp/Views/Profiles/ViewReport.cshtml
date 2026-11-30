@@ -393,6 +393,43 @@
                             <div class="card-header bg-success-subtle fw-bold">&#129516; @Loc.T("BioAgeTitle")</div>
                             <div class="card-body">
                                 @if (bio.headline != null) { <p class="fs-5 fw-bold mb-2" data-testid="report-biological-age-value">@bio.headline</p> }
+                                @{ var promo = MedicalApp.Services.PhenoAgeCalculator.Promo(Model.BiologicalAge, null); }
+                                @if (promo != null)
+                                {
+                                    <div data-testid="report-biological-age-promo">
+                                        <h5 class="fw-bold mb-2" style="color:#2E4A37">@promo.Title</h5>
+                                        <p class="fw-semibold mb-3">@promo.Lead</p>
+                                        <div class="rounded-3 p-3 mb-3" style="background:#F4F8F5;border:1px solid #C9D6CC">
+                                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                                <span class="fw-bold" data-testid="report-biological-age-promo-count">@promo.Have</span>
+                                                <span class="badge rounded-pill" style="background:#2E7D4F">@promo.PresentCount / 9</span>
+                                            </div>
+                                            <div class="row g-2">
+                                                @foreach (var c in promo.Checklist)
+                                                {
+                                                    <div class="col-6 col-md-4">
+                                                        <div class="d-flex align-items-center gap-2 rounded-pill px-2 py-1 small" style="background:@(c.Present ? "#E3F1E7" : "#FFFFFF");border:1px solid @(c.Present ? "#2E7D4F" : "#C77700")">
+                                                            <span class="fw-bold" style="color:@(c.Present ? "#2E7D4F" : "#C77700")">@(c.Present ? "✓" : "○")</span>
+                                                            <span class="@(c.Present ? "" : "fw-semibold")">@c.Name</span>
+                                                            <span class="ms-auto text-muted" style="font-size:.7rem">@(c.Present ? promo.PresentLbl : promo.MissingLbl)</span>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <p class="fw-bold mb-1" style="color:#C77700" data-testid="report-biological-age-promo-need">@promo.Need</p>
+                                        <p class="fw-bold mb-3">@promo.Add</p>
+                                        @if (promo.RdwNote != null) { <p class="small fst-italic text-muted">@promo.RdwNote</p> }
+                                        <p class="mb-2">@promo.P1</p>
+                                        <p class="mb-2">@promo.P2</p>
+                                        <p class="mb-1">@promo.P3</p>
+                                        <ul class="mb-3">@foreach (var bl in promo.Bullets) { <li>@bl</li> }</ul>
+                                        <div class="rounded-3 px-3 py-2 mb-3 fw-bold text-center" style="background:#E3F1E7;color:#2E4A37">@promo.Motto</div>
+                                        <p class="text-muted mb-1" style="font-size:.7rem;line-height:1.35">@promo.Small1</p>
+                                        <p class="text-muted mb-2" style="font-size:.7rem;line-height:1.35">@promo.Small2</p>
+                                        <p class="fst-italic mb-0">@promo.Disclaimer</p>
+                                    </div>
+                                }
                                 @{ var ins = MedicalApp.Services.PhenoAgeCalculator.Insights(Model.BiologicalAge, null); }
                                 @if (ins != null)
                                 {

@@ -808,6 +808,30 @@ namespace MedicalApp.Services
             return sb.ToString();
         }
 
+        // "Why know your biological age" block when markers are missing (e-mail safe).
+        private static string BuildBioPromoEmailHtml(PhenoAgeCalculator.BioPromo p, string? lang)
+        {
+            static string H(string? x) => System.Net.WebUtility.HtmlEncode(x ?? "");
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<div style='background:#eef4ef;border:1px solid #7A9180;padding:12px 14px;border-radius:8px;margin:16px 0;'>");
+            sb.Append($"<div style='font-weight:bold;color:#2E4A37;font-size:17px;margin-bottom:6px;'>{H(p.Title)}</div>");
+            sb.Append($"<div style='font-weight:bold;margin-bottom:10px;'>{H(p.Lead)}</div>");
+            sb.Append($"<div style='background:#F4F8F5;border:1px solid #C9D6CC;border-radius:6px;padding:8px 10px;margin-bottom:10px;'><div style='font-weight:bold;color:#2E4A37;margin-bottom:6px;'>{H(p.Have)} ({p.PresentCount}/9)</div>");
+            foreach (var c in p.Checklist)
+                sb.Append($"<span style='display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:12px;font-size:13px;border:1px solid {(c.Present ? "#2E7D4F" : "#C77700")};background:{(c.Present ? "#E3F1E7" : "#ffffff")};'><b style='color:{(c.Present ? "#2E7D4F" : "#C77700")};'>{(c.Present ? "&#10003;" : "&#9675;")}</b> {H(c.Name)}</span>");
+            sb.Append("</div>");
+            sb.Append($"<div style='font-weight:bold;color:#C77700;margin-bottom:4px;'>{H(p.Need)}</div>");
+            sb.Append($"<div style='font-weight:bold;margin-bottom:10px;'>{H(p.Add)}</div>");
+            if (p.RdwNote != null) sb.Append($"<div style='font-size:12px;font-style:italic;color:#455A4C;margin-bottom:8px;'>{H(p.RdwNote)}</div>");
+            sb.Append($"<p style='margin:0 0 6px;'>{H(p.P1)}</p><p style='margin:0 0 6px;'>{H(p.P2)}</p><p style='margin:0 0 4px;'>{H(p.P3)}</p><ul style='margin:0 0 10px;padding-left:20px;'>");
+            foreach (var b in p.Bullets) sb.Append($"<li>{H(b)}</li>");
+            sb.Append("</ul>");
+            sb.Append($"<div style='background:#E3F1E7;color:#2E4A37;font-weight:bold;text-align:center;padding:8px;border-radius:6px;margin-bottom:8px;'>{H(p.Motto)}</div>");
+            sb.Append($"<div style='font-size:10px;color:#7A8A80;line-height:1.35;'>{H(p.Small1)}<br/>{H(p.Small2)}</div>");
+            sb.Append($"<div style='font-style:italic;font-size:13px;margin-top:6px;'>{H(p.Disclaimer)}</div></div>");
+            return sb.ToString();
+        }
+
         private static string BuildEmailBody(string? profileName, string? languageCode, BiologicalAgeResult? bio = null)
         {
             var greeting = Loc.T("EmailGreeting", languageCode);
@@ -816,7 +840,8 @@ namespace MedicalApp.Services
             var tagline = Loc.T("Tagline", languageCode);
             var regards = Loc.T("EmailRegards", languageCode);
             var bioHead = bio?.PhenoAge != null ? PhenoAgeCalculator.Describe(bio, languageCode).headline : null;
-            var bioLine = bioHead == null ? string.Empty : BuildBioAgeEmailHtml(bio!, bioHead, languageCode);
+            var bioLine = bioHead != null ? BuildBioAgeEmailHtml(bio!, bioHead, languageCode)
+                : bio != null && PhenoAgeCalculator.Promo(bio, languageCode) is { } promo ? BuildBioPromoEmailHtml(promo, languageCode) : string.Empty;
             var profileLine = string.IsNullOrWhiteSpace(profileName)
                 ? string.Empty
                 : $"<p style='background:#eef5ff;border-left:4px solid #0d47a1;padding:10px 14px;border-radius:6px;margin:16px 0;'>{string.Format(Loc.T("EmailInterpretForProfileFmt", languageCode), $"<strong>{System.Net.WebUtility.HtmlEncode(profileName)}</strong>")}</p>";

@@ -82,12 +82,7 @@ namespace MedicalApp.Services
                 notes.Add(string.IsNullOrWhiteSpace(b.Comment) ? Loc.T("BioAgeFallback", lang) : b.Comment!);
             }
             else if (b.Status == "no_age") notes.Add(Loc.T("BioAgeNoAge", lang));
-            else
-            {
-                if (b.RdwSdOnly) notes.Add(Loc.T("BioAgeRdwSd", lang));
-                var miss = b.Missing.Where(k => !(b.RdwSdOnly && k == "rdw")).Select(k => MarkerName(k, lang)).ToList();
-                if (miss.Count > 0) notes.Add(string.Format(Loc.T("BioAgeMissingFmt", lang), string.Join(", ", miss)));
-            }
+            else return (null, null, notes); // "missing": rendered by Promo()
             notes.Add(Loc.T("BioAgeDisclaimer", lang));
             return (headline, impacts, notes);
         }
@@ -160,6 +155,24 @@ namespace MedicalApp.Services
             return (min, max);
         }
 
+        public record BioPromo(string Title, string Lead, string Have, int PresentCount, List<(string Name, bool Present)> Checklist,
+            string Need, string Add, string P1, string P2, string P3, List<string> Bullets, string Motto,
+            string Small1, string Small2, string Disclaimer, string? RdwNote, string PresentLbl, string MissingLbl);
+
+        // Shown when the report lacks one or more of the 9 PhenoAge markers.
+        public static BioPromo? Promo(BiologicalAgeResult b, string? lang)
+        {
+            if (b.Status != "missing") return null;
+            lang ??= CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            string T(string k) => PhenoAgeTexts.T(k, lang);
+            var list = Keys.Select(k => (MarkerName(k, lang), !b.Missing.Contains(k))).ToList();
+            int present = list.Count(x => x.Item2);
+            string need = string.Format(T("pNeed"), string.Join(", ", b.Missing.Select(k => MarkerName(k, lang))));
+            return new BioPromo(T("pTitle"), T("pLead"), string.Format(T("pHave"), present), present, list, need, T("pAdd"),
+                T("p1"), T("p2"), T("p3"), new() { T("b1"), T("b2"), T("b3"), T("b4"), T("b5"), T("b6") }, T("pMotto"),
+                T("pSmall1"), T("pSmall2"), T("pDisc"), b.RdwSdOnly ? Loc.T("BioAgeRdwSd", lang) : null, T("pPresent"), T("pMissing"));
+        }
+
         public static string MarkerName(string key, string? lang) =>
             Display.TryGetValue(key, out var d) ? (lang == "ro" ? d.ro : d.en) : key;
 
@@ -215,7 +228,6 @@ namespace MedicalApp.Services
             }
 
             res.Missing = Keys.Where(k => !found.ContainsKey(k)).ToList();
-            if (res.Missing.Count > 2) return null;
             res.Markers = Keys.Where(found.ContainsKey).Select(k => found[k]).ToList();
             if (res.Missing.Count > 0) { res.Status = "missing"; return res; }
 
