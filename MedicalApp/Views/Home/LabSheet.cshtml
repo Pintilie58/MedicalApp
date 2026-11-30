@@ -1,9 +1,11 @@
-@using MedicalApp.Services
+﻿@using MedicalApp.Services
 @{
     Layout = null;
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var missing = (HashSet<string>)ViewData["Missing"]!;
     string T(string k) => PhenoAgeTexts.T(k, lang);
+    var userEmail = Context.Session.GetString("UserEmail");
+    var emailStatus = Context.Request.Query["email"].ToString();
 }
 <!DOCTYPE html>
 <html lang="@lang">
@@ -34,6 +36,10 @@
         .print { display: inline-block; margin: 0 auto 24px; background: #2E7D4F; color: #fff; border: 0; padding: 10px 22px; border-radius: 22px; font-size: 15px; cursor: pointer; transition: background-color .2s; }
         .print:hover { background: #24643f; }
         .center { text-align: center; }
+        .print.outline { background: #fff; color: #2E7D4F; border: 2px solid #2E7D4F; margin-left: 10px; }
+        .print.outline:hover { background: #E3F1E7; }
+        .msg { max-width: 800px; margin: 0 auto 12px; padding: 10px 14px; border-radius: 8px; font-weight: bold; }
+        .msg.ok { background: #E3F1E7; color: #2E7D4F; } .msg.err { background: #FDECEC; color: #B3261E; }
         @@media print { body { background: #fff; } .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0; } .noprint { display: none; } tr.miss td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style>
 </head>
@@ -61,6 +67,19 @@
         <p class="after">@T("lsAfter")</p>
         <p class="disc">@T("pDisc")</p>
     </div>
-    <div class="center noprint"><button class="print" onclick="window.print()" data-testid="lab-sheet-print-btn">@T("lsPrint")</button></div>
+    <div class="center noprint">
+        @if (emailStatus == "sent" && userEmail != null) { <p class="msg ok" data-testid="lab-sheet-email-sent">@string.Format(T("lsEmailSent"), userEmail)</p> }
+        @if (emailStatus == "fail") { <p class="msg err" data-testid="lab-sheet-email-fail">@T("lsEmailFail")</p> }
+        <button class="print" onclick="window.print()" data-testid="lab-sheet-print-btn">@T("lsPrint")</button>
+        @if (!string.IsNullOrEmpty(userEmail))
+        {
+            <form method="post" action="/Home/EmailLabSheet" style="display:inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="lang" value="@lang" />
+                <input type="hidden" name="missing" value="@string.Join(",", missing)" />
+                <button type="submit" class="print outline" data-testid="lab-sheet-email-btn">&#9993; @T("lsEmailBtn")</button>
+            </form>
+        }
+    </div>
 </body>
 </html>
