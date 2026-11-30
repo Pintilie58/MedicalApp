@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ro"><head><meta charset="utf-8">
+<html lang="{{lang}}"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1080px}
+html,body{width:1080px;height:{{h}}px}
 body{font-family:'Plus Jakarta Sans',sans-serif;color:#1f2d24;background:#FAF8F2;position:relative;overflow:hidden}
 .blob{position:absolute;border-radius:50%}
 .b1{width:620px;height:620px;right:-200px;top:-220px;background:#E3F1E7}
@@ -34,29 +34,40 @@ h1 em{font-style:normal;color:#2E7D4F}
 .cta b{display:block;font-family:'Outfit';font-size:34px;line-height:1.15}
 .url{display:inline-block;margin-top:12px;background:#C25436;color:#fff;font-family:'Outfit';font-weight:700;font-size:30px;padding:8px 24px;border-radius:40px}
 .cta small{display:block;margin-top:12px;font-size:17px;color:#6B7B70;font-style:italic}
+/* vertical (Story / Status): keep clear of the top and bottom app overlays */
+body.v .wrap{padding:250px 70px 0}
+body.v .sticker{margin-top:80px;font-size:62px}
+body.v h1{margin-top:70px;font-size:84px}
+body.v .sub{margin-top:28px;font-size:33px}
+body.v .card{margin-top:80px;padding:40px 40px 32px}
+body.v .ages b{font-size:92px}
+body.v .bottom{bottom:300px;gap:36px}
+body.v .qr{width:230px;height:230px}
+body.v .cta b{font-size:42px}
+body.v .url{font-size:36px}
 </style></head>
-<body>
+<body class="{{cls}}">
 <div class="blob b1"></div><div class="blob b2"></div>
 <div class="wrap">
   <div class="top"><div class="brand"><span class="mark">M+</span>MyMedicalApp.NET</div></div>
-  <div class="sticker">✨ NOU!! Vârsta biologică!</div>
-  <h1>Cât de <em>tânăr</em> este, de fapt, organismul tău?</h1>
-  <p class="sub">Din 9 analize uzuale de sânge și vârsta ta, calculăm vârsta biologică prin metoda științifică PhenoAge (Levine, 2018).</p>
+  <div class="sticker">✨ {{badge}}</div>
+  <h1>{{h1}}</h1>
+  <p class="sub">{{sub}}</p>
   <div class="card">
-    <span class="tag">Exemplu de rezultat</span>
+    <span class="tag">{{tag}}</span>
     <div class="ages">
-      <div><span>Vârsta din buletin</span><b>68</b></div>
+      <div><span>{{chrono}}</span><b>68</b></div>
       <div class="ar">→</div>
-      <div><span>Vârsta biologică</span><b class="g">49,7</b></div>
-      <div class="d">−18,3 ani</div>
+      <div><span>{{bio}}</span><b class="g">{{bioval}}</b></div>
+      <div class="d">{{delta}}</div>
     </div>
     <div class="band"><div class="fill"></div><span class="dot d1"></span><span class="dot d2"></span></div>
-    <div class="note">Exemplu ilustrativ, cu valori fictive.</div>
+    <div class="note">{{note}}</div>
   </div>
 </div>
 <div class="bottom">
   <div class="qr">{{qr-bio}}</div>
-  <div class="cta"><b>Încarcă buletinul de analize<br>și află-ți vârsta biologică</b><span class="url">www.MyMedicalApp.Net</span>
-  <small>Estimare statistică, nu diagnostic medical.</small></div>
+  <div class="cta"><b>{{cta}}</b><span class="url">www.MyMedicalApp.Net</span>
+  <small>{{disc}}</small></div>
 </div>
 </body></html>
