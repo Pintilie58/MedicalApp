@@ -1,4 +1,4 @@
-@model MedicalApp.Models.User
+﻿@model MedicalApp.Models.User
 @{
     ViewData["Title"] = Loc.T("WelcomeBack");
     var successMessage = TempData["SuccessMessage"] as string;
@@ -129,6 +129,10 @@
                 </a>
                 <a asp-controller="Credits" asp-action="Buy" class="btn btn-primary btn-lg">
                     @Loc.T("BuyCredits")
+                </a>
+                <a href="/Home/LabSheet?lang=@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" target="_blank" rel="noopener"
+                   class="btn btn-outline-success btn-lg" data-testid="dashboard-labsheet-btn">
+                    &#128424; @MedicalApp.Services.PhenoAgeTexts.T("lsDash", System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
                 </a>
             </div>
 
