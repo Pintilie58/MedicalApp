@@ -1,0 +1,77 @@
+@using MedicalApp.Services
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    string T(string k) => PhenoAgeTexts.T(k, lang);
+    var ci = System.Globalization.CultureInfo.CurrentUICulture;
+    var tryUrl = ViewData["TryUrl"] as string ?? "/Home/Auth";
+    var sample = new[] { ("lymphocytes", -7.3), ("rdw", -2.7), ("crp", 1.5) };
+}
+<div class="bio-modal" id="bioModal" role="dialog" aria-modal="true" aria-labelledby="bioModalTitle" hidden data-testid="landing-bioage-modal">
+    <div class="bio-modal-backdrop" data-bio-close></div>
+    <div class="bio-modal-panel">
+        <button type="button" class="bio-modal-x" data-bio-close aria-label="@T("lpClose")" data-testid="landing-bioage-close">&times;</button>
+        <div class="bio-modal-head">&#129516; @Loc.T("BioAgeTitle")</div>
+        <div class="bio-modal-body">
+            <h2 id="bioModalTitle">@T("pTitle")</h2>
+            <p class="bio-lead">@T("pLead")</p>
+
+            <div class="bio-example" data-testid="landing-bioage-example">
+                <div class="bio-example-tag">@T("lpExample")</div>
+                <div class="bio-example-ages">
+                    <div><span>@Loc.T("BioAgeChrono")</span><strong>68</strong></div>
+                    <div class="bio-arrow">&rarr;</div>
+                    <div class="bio-green"><span>@Loc.T("BioAgeBio")</span><strong>@(49.7.ToString("0.0", ci))</strong></div>
+                    <div class="bio-delta">@((-18.3).ToString("0.0", ci).Replace("-", "−")) @Loc.T("BioAgeYears")</div>
+                </div>
+                <div class="bio-band"><div class="bio-band-fill"></div><span class="bio-dot bio-dot-b"></span><span class="bio-dot bio-dot-c"></span></div>
+                <div class="bio-example-enc">@string.Format(T("younger"), 18.3.ToString("0.0", ci))</div>
+                <ul class="bio-example-rows">
+                    @foreach (var (k, y) in sample)
+                    {
+                        <li><span>@PhenoAgeCalculator.MarkerName(k, lang)</span><b class="@(y < 0 ? "bio-green" : "bio-orange")">@y.ToString("+0.0;−0.0", ci) @Loc.T("BioAgeYears")</b></li>
+                    }
+                </ul>
+                <div class="bio-example-note">@T("lpExampleNote")</div>
+            </div>
+
+            <h3>@T("lpMarkersTitle")</h3>
+            <div class="bio-markers" data-testid="landing-bioage-markers">
+                @foreach (var k in PhenoAgeCalculator.Keys)
+                {
+                    <div class="bio-marker"><span class="bio-check">&#10003;</span><div><b>@PhenoAgeCalculator.MarkerName(k, lang)</b><small>@T("lsH_" + k)</small></div></div>
+                }
+            </div>
+
+            <p class="bio-strong">@T("pNeed")</p>
+            <p class="bio-strong bio-dark">@T("pAdd")</p>
+
+            <div class="bio-actions">
+                <a href="@tryUrl" class="bio-btn bio-btn-main" data-testid="landing-bioage-try-btn">@T("lpTry") &rarr;</a>
+                <a href="/Home/LabSheet?lang=@lang" target="_blank" rel="noopener" class="bio-btn bio-btn-ghost" data-testid="landing-bioage-labsheet-btn">&#128424; @T("lsButton")</a>
+            </div>
+
+            <p>@T("p1")</p>
+            <p>@T("p2")</p>
+            <p class="mb-1">@T("p3")</p>
+            <ul>
+                <li>@T("b1")</li><li>@T("b2")</li><li>@T("b3")</li><li>@T("b4")</li><li>@T("b5")</li><li>@T("b6")</li>
+            </ul>
+            <div class="bio-motto">@T("pMotto")</div>
+            <p class="bio-small">@T("pSmall1")</p>
+            <p class="bio-small">@T("pSmall2")</p>
+            <p class="bio-disc">@T("pDisc")</p>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var m = document.getElementById('bioModal');
+    if (!m) return;
+    function open() { m.hidden = false; requestAnimationFrame(function () { m.classList.add('is-open'); }); document.body.style.overflow = 'hidden'; }
+    function close() { m.classList.remove('is-open'); document.body.style.overflow = ''; setTimeout(function () { m.hidden = true; }, 220); }
+    document.querySelectorAll('[data-bio-open]').forEach(function (b) { b.addEventListener('click', open); });
+    m.querySelectorAll('[data-bio-close]').forEach(function (b) { b.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
+    if (location.hash === '#varsta-biologica') open();
+})();
+</script>
