@@ -1,4 +1,4 @@
-using MedicalApp.Models;
+﻿using MedicalApp.Models;
 using MedicalApp.Services;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -61,6 +61,21 @@ namespace MedicalApp.Controllers
         }
 
         [HttpPost]
+        // Public printable checklist with the 9 PhenoAge tests (linked from reports and e-mails).
+        [HttpGet]
+        public IActionResult LabSheet(string? missing, string? lang)
+        {
+            if (!string.IsNullOrWhiteSpace(lang) && SupportedLanguagesConfig.All.Any(l => l.Code == lang))
+            {
+                var c = new System.Globalization.CultureInfo(lang);
+                System.Globalization.CultureInfo.CurrentCulture = c;
+                System.Globalization.CultureInfo.CurrentUICulture = c;
+            }
+            ViewData["Missing"] = (missing ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(k => PhenoAgeCalculator.Keys.Contains(k)).ToHashSet();
+            return View();
+        }
+
         public IActionResult SetLanguage(string culture, string? returnUrl = null)
         {
             if (!string.IsNullOrEmpty(culture))

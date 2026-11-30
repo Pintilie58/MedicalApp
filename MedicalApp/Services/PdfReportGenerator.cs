@@ -181,6 +181,7 @@ namespace MedicalApp.Services
                             });
                             bc.Item().PaddingTop(3).Text(promo.Need).FontSize(10).Bold().FontColor("#C77700");
                             bc.Item().Text(promo.Add).FontSize(10).Bold();
+                            bc.Item().Hyperlink(PhenoAgeCalculator.PublicSite + promo.LabPath).Text("► " + promo.LabButton).FontSize(9.5f).Bold().Underline().FontColor("#2E7D4F");
                             if (promo.RdwNote != null) bc.Item().Text(promo.RdwNote).FontSize(8.5f).Italic().FontColor("#455A4C");
                             bc.Item().PaddingTop(3).Text(promo.P1).FontSize(9.5f);
                             bc.Item().Text(promo.P2).FontSize(9.5f);

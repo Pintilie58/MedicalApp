@@ -157,7 +157,8 @@ namespace MedicalApp.Services
 
         public record BioPromo(string Title, string Lead, string Have, int PresentCount, List<(string Name, bool Present)> Checklist,
             string Need, string Add, string P1, string P2, string P3, List<string> Bullets, string Motto,
-            string Small1, string Small2, string Disclaimer, string? RdwNote, string PresentLbl, string MissingLbl);
+            string Small1, string Small2, string Disclaimer, string? RdwNote, string PresentLbl, string MissingLbl, string LabPath, string LabButton);
+        public const string PublicSite = "https://www.mymedicalapp.net";
 
         // Shown when the report lacks one or more of the 9 PhenoAge markers.
         public static BioPromo? Promo(BiologicalAgeResult b, string? lang)
@@ -170,7 +171,8 @@ namespace MedicalApp.Services
             string need = string.Format(T("pNeed"), string.Join(", ", b.Missing.Select(k => MarkerName(k, lang))));
             return new BioPromo(T("pTitle"), T("pLead"), string.Format(T("pHave"), present), present, list, need, T("pAdd"),
                 T("p1"), T("p2"), T("p3"), new() { T("b1"), T("b2"), T("b3"), T("b4"), T("b5"), T("b6") }, T("pMotto"),
-                T("pSmall1"), T("pSmall2"), T("pDisc"), b.RdwSdOnly ? Loc.T("BioAgeRdwSd", lang) : null, T("pPresent"), T("pMissing"));
+                T("pSmall1"), T("pSmall2"), T("pDisc"), b.RdwSdOnly ? Loc.T("BioAgeRdwSd", lang) : null, T("pPresent"), T("pMissing"),
+                $"/Home/LabSheet?lang={lang}&missing={string.Join(",", b.Missing)}", T("lsButton"));
         }
 
         public static string MarkerName(string key, string? lang) =>

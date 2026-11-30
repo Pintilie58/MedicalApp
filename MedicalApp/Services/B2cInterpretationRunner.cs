@@ -821,7 +821,8 @@ namespace MedicalApp.Services
                 sb.Append($"<span style='display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:12px;font-size:13px;border:1px solid {(c.Present ? "#2E7D4F" : "#C77700")};background:{(c.Present ? "#E3F1E7" : "#ffffff")};'><b style='color:{(c.Present ? "#2E7D4F" : "#C77700")};'>{(c.Present ? "&#10003;" : "&#9675;")}</b> {H(c.Name)}</span>");
             sb.Append("</div>");
             sb.Append($"<div style='font-weight:bold;color:#C77700;margin-bottom:4px;'>{H(p.Need)}</div>");
-            sb.Append($"<div style='font-weight:bold;margin-bottom:10px;'>{H(p.Add)}</div>");
+            sb.Append($"<div style='font-weight:bold;margin-bottom:8px;'>{H(p.Add)}</div>");
+            sb.Append($"<div style='margin-bottom:10px;'><a href='{H(PhenoAgeCalculator.PublicSite + p.LabPath)}' style='display:inline-block;background:#2E7D4F;color:#ffffff;text-decoration:none;font-weight:bold;padding:8px 16px;border-radius:18px;'>{H(p.LabButton)}</a></div>");
             if (p.RdwNote != null) sb.Append($"<div style='font-size:12px;font-style:italic;color:#455A4C;margin-bottom:8px;'>{H(p.RdwNote)}</div>");
             sb.Append($"<p style='margin:0 0 6px;'>{H(p.P1)}</p><p style='margin:0 0 6px;'>{H(p.P2)}</p><p style='margin:0 0 4px;'>{H(p.P3)}</p><ul style='margin:0 0 10px;padding-left:20px;'>");
             foreach (var b in p.Bullets) sb.Append($"<li>{H(b)}</li>");
