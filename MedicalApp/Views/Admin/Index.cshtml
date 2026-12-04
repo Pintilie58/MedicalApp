@@ -1,4 +1,4 @@
-@model MedicalApp.Models.AdminDashboardViewModel
+﻿@model MedicalApp.Models.AdminDashboardViewModel
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
@@ -19,6 +19,7 @@
             <a asp-action="SendEmail" class="btn btn-outline-primary btn-sm">Bulk email</a>
             <a asp-action="PromoCodes" class="btn btn-outline-primary btn-sm">Promo codes</a>
             <a asp-action="Promotions" class="btn btn-danger btn-sm fw-semibold" data-testid="btn-promotions">&#127991; @Loc.T("AdminPromotionsTitle")</a>
+            <a asp-action="CreditPackagesAdmin" class="btn btn-success btn-sm fw-semibold" data-testid="btn-credit-packages">&#128176; Pachete de credite</a>
             <a asp-action="TranslationCoverage" class="btn btn-outline-info btn-sm"
                data-testid="btn-translation-coverage"
                title="See translation completeness per language">

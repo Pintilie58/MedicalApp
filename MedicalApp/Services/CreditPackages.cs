@@ -1,4 +1,4 @@
-namespace MedicalApp.Services
+﻿namespace MedicalApp.Services
 {
     /// <summary>
     /// A single credit package offer.
@@ -27,7 +27,7 @@ namespace MedicalApp.Services
     /// </summary>
     public static class CreditPackages
     {
-        public static readonly IReadOnlyList<CreditPackage> All = new List<CreditPackage>
+        public static readonly IReadOnlyList<CreditPackage> Defaults = new List<CreditPackage>
         {
             // ----- B2C (Persoană fizică) -----
             // Stabilit cu utilizatorul Feb 2026 — paliere accesibile + discount progresiv:
@@ -61,6 +61,27 @@ namespace MedicalApp.Services
             new("cabinet_premium", "PackageCabinetPremium", 89m, 45, "Cabinet")
         };
 
+        // Effective list = defaults + Admin overrides (refreshed by PromotionService every 30 s / on save).
+        private static volatile IReadOnlyList<CreditPackage> _all = Defaults;
+        private static volatile HashSet<string> _inactive = new(StringComparer.OrdinalIgnoreCase);
+        public static IReadOnlyList<CreditPackage> All => _all;
+        public static bool IsActive(string key) => !_inactive.Contains(key);
+
+        public static void ApplyOverrides(IEnumerable<MedicalApp.Models.CreditPackageSetting> rows)
+        {
+            var map = rows.Where(r => r.PriceEur > 0 && r.Credits > 0)
+                          .ToDictionary(r => r.PackageKey, StringComparer.OrdinalIgnoreCase);
+            _all = Defaults.Select(d => map.TryGetValue(d.Key, out var r) ? d with { PriceEur = r.PriceEur, Credits = r.Credits } : d).ToList();
+            _inactive = new HashSet<string>(map.Values.Where(r => !r.IsActive).Select(r => r.PackageKey), StringComparer.OrdinalIgnoreCase);
+        }
+
+        // Package for a paid transaction: the credits promised at checkout win over today's value.
+        public static CreditPackage? ForTransaction(string key, int creditsAtCheckout)
+        {
+            var p = GetByKey(key);
+            return p != null && creditsAtCheckout > 0 ? p with { Credits = creditsAtCheckout } : p;
+        }
+
         public static CreditPackage? GetByKey(string key) =>
             All.FirstOrDefault(p => p.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
 
@@ -69,6 +90,6 @@ namespace MedicalApp.Services
         /// "Individual" → only B2C packages. "Clinic" → only CAM packages.
         /// </summary>
         public static IEnumerable<CreditPackage> ForAudience(string audience) =>
-            All.Where(p => string.Equals(p.Audience, audience, StringComparison.OrdinalIgnoreCase));
+            All.Where(p => string.Equals(p.Audience, audience, StringComparison.OrdinalIgnoreCase) && IsActive(p.Key));
     }
 }

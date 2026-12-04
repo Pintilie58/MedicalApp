@@ -1,4 +1,4 @@
-using MedicalApp.Models;
+﻿using MedicalApp.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace MedicalApp.Data
@@ -13,6 +13,7 @@ namespace MedicalApp.Data
         public DbSet<PaymentTransaction> PaymentTransactions { get; set; } = null!;
         public DbSet<PromoCode> PromoCodes { get; set; } = null!;
         public DbSet<PromotionSetting> PromotionSettings { get; set; } = null!;
+        public DbSet<CreditPackageSetting> CreditPackageSettings { get; set; } = null!;
         public DbSet<Profile> Profiles { get; set; } = null!;
         public DbSet<LoincEntry> LoincDictionary { get; set; } = null!;
         public DbSet<LoincMatchCacheEntry> LoincMatchCache { get; set; } = null!;
@@ -38,6 +39,15 @@ namespace MedicalApp.Data
             {
                 entity.ToTable("PromotionSettings");
                 entity.HasIndex(p => p.Module).IsUnique();
+            });
+
+            modelBuilder.Entity<CreditPackageSetting>(entity =>
+            {
+                entity.ToTable("CreditPackageSettings");
+                entity.HasIndex(p => p.PackageKey).IsUnique();
+                entity.Property(p => p.PackageKey).HasMaxLength(50);
+                entity.Property(p => p.PriceEur).HasColumnType("decimal(10,2)");
+                entity.Property(p => p.UpdatedAt).HasColumnType("datetime2");
             });
 
             modelBuilder.Entity<User>(entity =>

@@ -341,7 +341,7 @@ namespace MedicalApp.Controllers
             if (tx == null || !string.Equals(tx.UserEmail, email, StringComparison.OrdinalIgnoreCase))
                 return RedirectToAction(nameof(Buy));
 
-            var selected = CreditPackages.GetByKey(tx.PackageKey);
+            var selected = CreditPackages.ForTransaction(tx.PackageKey, tx.Credits);
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (selected == null || user == null)
                 return RedirectToAction(nameof(Buy));
@@ -412,7 +412,7 @@ namespace MedicalApp.Controllers
                 case "checkout.session.async_payment_succeeded":
                     if (session.PaymentStatus != "paid") break;
                     var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == tx.UserEmail);
-                    var selected = CreditPackages.GetByKey(tx.PackageKey);
+                    var selected = CreditPackages.ForTransaction(tx.PackageKey, tx.Credits);
                     if (user == null || selected == null) break;
                     if (await _stripe.TryMarkPaidAsync(tx, session.PaymentIntentId))
                         await FulfillPurchaseAsync(user, selected, tx.AmountEur, "stripe", session.PaymentIntentId ?? session.Id);

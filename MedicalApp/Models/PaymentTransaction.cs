@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace MedicalApp.Models
 {
@@ -28,6 +28,9 @@ namespace MedicalApp.Models
         public string PackageKey { get; set; } = string.Empty;
 
         public decimal AmountEur { get; set; }
+
+        // Credits promised at checkout (0 = legacy row: use the package value).
+        public int Credits { get; set; }
 
         [StringLength(10)]
         public string Currency { get; set; } = "eur";

@@ -1,4 +1,4 @@
-using MedicalApp.Data;
+﻿using MedicalApp.Data;
 using MedicalApp.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -91,6 +91,7 @@ namespace MedicalApp.Services
                 UserEmail = user.Email,
                 PackageKey = package.Key,
                 AmountEur = package.PriceEur,
+                Credits = package.Credits,
                 Currency = "eur",
                 Status = PaymentTransaction.StatusInitiated,
                 CreatedAt = DateTime.UtcNow,

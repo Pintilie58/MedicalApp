@@ -1275,6 +1275,57 @@ namespace MedicalApp.Controllers
         // =====================================================================
         //  Discounts (Reduceri) — per-module discount level / purchase kill-switch
         // =====================================================================
+        // =====================================================================
+        //  Credit packages — editable price / credits / active for the 8 built-in packages
+        // =====================================================================
+        [HttpGet]
+        public async Task<IActionResult> CreditPackagesAdmin()
+        {
+            await _promotions.GetAllAsync(); // refreshes the effective package list
+            return View("CreditPackages", CreditPackages.All);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveCreditPackages(string[] keys, string[] prices, int[] credits, string[]? active)
+        {
+            var admin = HttpContext.Session.GetString("UserEmail") ?? "admin";
+            if (keys.Length != prices.Length || keys.Length != credits.Length)
+            {
+                TempData["ErrorMessage"] = "Date incomplete. Nimic nu a fost salvat.";
+                return RedirectToAction(nameof(CreditPackagesAdmin));
+            }
+            var on = new HashSet<string>(active ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+            var items = new List<(string, decimal, int, bool)>();
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var raw = (prices[i] ?? "").Trim().Replace(',', '.');
+                if (CreditPackages.Defaults.All(d => !d.Key.Equals(keys[i], StringComparison.OrdinalIgnoreCase))
+                    || !decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var price)
+                    || price < 0.5m || price > 100000m || credits[i] < 1 || credits[i] > 100000)
+                {
+                    TempData["ErrorMessage"] = $"Valoare invalidă la pachetul „{keys[i]}” (preț minim 0,50 €, credite între 1 și 100000). Nimic nu a fost salvat.";
+                    return RedirectToAction(nameof(CreditPackagesAdmin));
+                }
+                items.Add((keys[i], price, credits[i], on.Contains(keys[i])));
+            }
+            await _promotions.SavePackagesAsync(items, admin);
+            _logger.LogInformation("Admin {Admin}: credit packages updated: {Items}", admin,
+                string.Join("; ", items.Select(x => $"{x.Item1}={x.Item2}€/{x.Item3}cr/{(x.Item4 ? "on" : "off")}")));
+            TempData["SuccessMessage"] = "Pachetele au fost salvate. Noile valori sunt active pe site.";
+            return RedirectToAction(nameof(CreditPackagesAdmin));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetCreditPackages()
+        {
+            await _promotions.ResetPackagesAsync();
+            _logger.LogInformation("Admin {Admin}: credit packages reset to defaults", HttpContext.Session.GetString("UserEmail"));
+            TempData["SuccessMessage"] = "Pachetele au revenit la valorile inițiale.";
+            return RedirectToAction(nameof(CreditPackagesAdmin));
+        }
+
         [HttpGet]
         public async Task<IActionResult> Promotions()
             => View(await _promotions.GetAllAsync());

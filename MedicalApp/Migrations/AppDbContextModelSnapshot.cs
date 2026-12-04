@@ -442,6 +442,42 @@ namespace MedicalApp.Migrations
                     b.ToTable("ClinicPdfOverrides", (string)null);
                 });
 
+            modelBuilder.Entity("MedicalApp.Models.CreditPackageSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PackageKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("PriceEur")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PackageKey")
+                        .IsUnique();
+
+                    b.ToTable("CreditPackageSettings", (string)null);
+                });
+
             modelBuilder.Entity("MedicalApp.Models.InterpretationHistory", b =>
                 {
                     b.Property<int>("Id")
@@ -752,6 +788,9 @@ namespace MedicalApp.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("int");
 
                     b.Property<string>("Currency")
                         .IsRequired()

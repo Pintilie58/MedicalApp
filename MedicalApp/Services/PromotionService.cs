@@ -1,4 +1,4 @@
-using MedicalApp.Data;
+﻿using MedicalApp.Data;
 using MedicalApp.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -105,8 +105,9 @@ namespace MedicalApp.Services
         /// <summary>The package as it must be charged right now (discount applied), or null if unknown.</summary>
         public async Task<CreditPackage?> ResolveAsync(string? key, CancellationToken ct = default)
         {
+            await LoadAsync(ct);
             var pkg = CreditPackages.GetByKey(key ?? "");
-            if (pkg == null) return null;
+            if (pkg == null || !CreditPackages.IsActive(pkg.Key)) return null;
             var list = await PackagesForAsync(pkg.Audience, ct);
             return list.FirstOrDefault(p => p.Key.Equals(pkg.Key, StringComparison.OrdinalIgnoreCase)) ?? pkg;
         }
@@ -121,6 +122,8 @@ namespace MedicalApp.Services
                     return _cache;
             }
             var rows = await _db.PromotionSettings.AsNoTracking().ToListAsync(ct);
+            try { CreditPackages.ApplyOverrides(await _db.CreditPackageSettings.AsNoTracking().ToListAsync(ct)); }
+            catch (Exception) when (!ct.IsCancellationRequested) { /* table missing (migration not applied yet) → keep defaults */ }
             var map = rows.ToDictionary(
                 r => AccountTypes.Normalize(r.Module),
                 r => new PromotionState(AccountTypes.Normalize(r.Module), r.DiscountPercent, r.PurchasesSuspended, r.UpdatedAt, r.UpdatedBy));
@@ -130,6 +133,35 @@ namespace MedicalApp.Services
                 _cacheLoadedAt = DateTime.UtcNow;
             }
             return map;
+        }
+
+        // Saves Admin edits for the built-in packages; takes effect immediately on this instance, ≤30 s on others.
+        public async Task SavePackagesAsync(IEnumerable<(string Key, decimal Price, int Credits, bool Active)> items, string? admin, CancellationToken ct = default)
+        {
+            var rows = await _db.CreditPackageSettings.ToListAsync(ct);
+            foreach (var (key, price, credits, active) in items)
+            {
+                var def = CreditPackages.Defaults.FirstOrDefault(d => d.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+                if (def == null) continue;
+                var row = rows.FirstOrDefault(r => r.PackageKey.Equals(def.Key, StringComparison.OrdinalIgnoreCase));
+                if (row == null) { row = new CreditPackageSetting { PackageKey = def.Key }; _db.CreditPackageSettings.Add(row); }
+                row.PriceEur = Math.Round(price, 2);
+                row.Credits = credits;
+                row.IsActive = active;
+                row.UpdatedAt = DateTime.UtcNow;
+                row.UpdatedBy = admin;
+            }
+            await _db.SaveChangesAsync(ct);
+            InvalidateCache();
+            await LoadAsync(ct);
+        }
+
+        public async Task ResetPackagesAsync(CancellationToken ct = default)
+        {
+            _db.CreditPackageSettings.RemoveRange(await _db.CreditPackageSettings.ToListAsync(ct));
+            await _db.SaveChangesAsync(ct);
+            InvalidateCache();
+            await LoadAsync(ct);
         }
 
         private async Task<PromotionSetting> GetOrCreateRowAsync(string module, CancellationToken ct)
