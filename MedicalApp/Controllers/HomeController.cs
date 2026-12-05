@@ -77,6 +77,10 @@ namespace MedicalApp.Controllers
             return View("Index");
         }
 
+        // Public terms page (currently: referral program rules), in the visitor's UI language.
+        [HttpGet]
+        public IActionResult Terms() => View();
+
         [HttpPost]
         // Public printable checklist with the 9 PhenoAge tests (linked from reports and e-mails).
         [HttpGet]

@@ -25,7 +25,8 @@
                 {
                     <p class="small text-muted" data-testid="referral-join-audience">@string.Format(Loc.T("RefJoinAudience"), audienceLabel)</p>
                 }
-                <p class="small">@Loc.T("RefJoinCodeLabel") <b class="font-monospace" data-testid="referral-join-code">@ViewData["Code"]</b></p>
+                <p class="small">@Loc.T("RefJoinCodeLabel") <b class="font-monospace" data-testid="referral-join-code">@ViewData["Code"]</b>
+                    · <a asp-controller="Home" asp-action="Terms" asp-fragment="recomandari" data-testid="referral-join-rules">@Loc.T("RefRulesLink")</a></p>
                 @if (loggedIn)
                 {
                     <div class="alert alert-warning mb-0" data-testid="referral-join-logged-in">@Loc.T("RefJoinLoggedIn")</div>

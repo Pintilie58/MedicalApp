@@ -1159,3 +1159,9 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Integrare: AccountController (CheckPromoCode recunoaște cod prieten; VerifyEmail leagă + generează cod; cookie fallback), HomeController.Auth (precompletează codul + tipul contului), CreditsController (Buy/Checkout/StartStripe preț prieten; FulfillPurchaseAsync → ProcessFirstPurchaseAsync), StripePaymentService.GetCardFingerprintAsync, Program.cs backfill coduri la pornire. Texte en+ro (fr/es/de/it/pt cad pe engleză).
 - Migrare: 20261205225421_AddReferralProgram. Script Azure combinat idempotent (pachete + recomandări): MedicalApp/Docs/Migrare_v3_PachetePlusRecomandari.sql — OBLIGATORIU înainte de v3 (layout citește coloanele noi din Users).
 - Teste logice: /app/llmtest/reftest (23 PASS). UI netestat în pod (fără SQL Server) → validare locală de către utilizator.
+
+## 2026-12-06 — Recomandări în 7 limbi + Termeni și condiții
+- Toate textele programului (fereastră, pagina /r/COD, mesaje înregistrare, banner cumpărare, e-mail către cel care invită în limba lui) traduse en/ro/fr/es/de/it/pt.
+- Pagină publică nouă /Home/Terms (Views/Home/Terms.cshtml), secțiunea #recomandari cu 9 reguli, în 7 limbi (chei TermsPageTitle/TermsRef1..9). Link din subsolul landing + subsolul aplicației + fereastra „Promovează și câștigă” + pagina de invitație.
+- NOTĂ: aplicația nu avea pagină de Termeni (linkul din subsol era „#”); acum pagina conține DOAR regulile programului — restul termenilor generali și Confidențialitate/GDPR rămân de furnizat de utilizator (text juridic).
+- Admin → Recomandări rămâne în română (doar pentru admin).

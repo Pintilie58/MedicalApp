@@ -1,4 +1,4 @@
-@using System.Text.Json
+﻿@using System.Text.Json
 @* "Promovează și câștigă" modal — opened from the navbar button; data comes from /Referral/My. *@
 @{
     var refI18n = new Dictionary<string, string>
@@ -81,6 +81,7 @@
                 <li>@Loc.T("RefRule2")</li>
                 <li>@Loc.T("RefRule3")</li>
                 <li>@Loc.T("RefRule4")</li>
+                <li><a asp-area="" asp-controller="Home" asp-action="Terms" asp-fragment="recomandari" target="_blank" data-testid="referral-rules-link">@Loc.T("RefRulesLink")</a></li>
             </ul>
         </div>
     </div>

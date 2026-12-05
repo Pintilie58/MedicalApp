@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = Loc.T("TermsPageTitle");
+    var p = new object[] { ReferralService.FriendDiscountPercent, ReferralService.BonusPercent, ReferralService.BonusMin, ReferralService.BonusMax };
+    var updated = new DateTime(2026, 12, 6).ToString("d", System.Globalization.CultureInfo.CurrentUICulture);
+}
+<div class="container py-5" style="max-width:860px" data-testid="terms-page">
+    <h1 class="fw-bold mb-1" style="color:#2E4A37">@Loc.T("TermsPageTitle")</h1>
+    <p class="text-muted small mb-4">@string.Format(Loc.T("TermsUpdated"), updated)</p>
+
+    <section id="recomandari" class="card border-0 shadow-sm" data-testid="terms-referral-section">
+        <div class="card-body p-4">
+            <h2 class="h4 fw-bold" style="color:#2E7D4F">&#127873; @Loc.T("TermsRefTitle")</h2>
+            <p>@Loc.T("TermsRefIntro")</p>
+            <ol class="ps-3">
+                @for (var i = 1; i <= 9; i++)
+                {
+                    var text = string.Format(Loc.T("TermsRef" + i), p);
+                    var dot = text.IndexOf(". ", StringComparison.Ordinal);
+                    <li class="mb-2" data-testid="terms-referral-rule-@i">
+                        @if (dot > 0 && dot < 60)
+                        {
+                            <strong>@text[..(dot + 1)]</strong>@text[(dot + 1)..]
+                        }
+                        else { @text }
+                    </li>
+                }
+            </ol>
+        </div>
+    </section>
+</div>
