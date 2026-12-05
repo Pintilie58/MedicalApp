@@ -1,0 +1,143 @@
+@using System.Text.Json
+@* "Promovează și câștigă" modal — opened from the navbar button; data comes from /Referral/My. *@
+@{
+    var refI18n = new Dictionary<string, string>
+    {
+        ["share"] = string.Format(Loc.T("RefShareText"), ReferralService.FriendDiscountPercent),
+        ["subject"] = Loc.T("RefShareSubject"),
+        ["copied"] = Loc.T("RefCopied"),
+        ["none"] = Loc.T("RefNoFriends"),
+        ["waiting"] = Loc.T("RefStatusWaiting"),
+        ["granted"] = Loc.T("RefStatusGranted"),
+        ["blocked"] = Loc.T("RefStatusBlocked"),
+        ["error"] = Loc.T("RefLoadError")
+    };
+}
+<div class="ref-modal" id="refModal" hidden role="dialog" aria-modal="true" aria-labelledby="refModalTitle" data-testid="referral-modal">
+    <div class="ref-modal-backdrop" data-ref-close></div>
+    <div class="ref-modal-panel">
+        <button type="button" class="ref-x" data-ref-close aria-label="@Loc.T("DeckCloseLabel")" data-testid="referral-modal-close">&times;</button>
+        <div class="ref-head">&#127873; @Loc.T("RefNavButton")</div>
+        <div class="ref-body">
+            <h2 id="refModalTitle">@Loc.T("RefModalTitle")</h2>
+            <p class="mb-1">@Loc.T("RefModalLead")</p>
+
+            <div class="ref-sides">
+                <div class="ref-side" data-testid="referral-side-friend">
+                    <small>@Loc.T("RefSideFriend")</small>
+                    <div class="ref-big">&minus;@ReferralService.FriendDiscountPercent%</div>
+                    <small>@Loc.T("RefSideFriendText")</small>
+                </div>
+                <div class="ref-side ref-you" data-testid="referral-side-you">
+                    <small>@Loc.T("RefSideYou")</small>
+                    <div class="ref-big">+@ReferralService.BonusPercent%</div>
+                    <small>@string.Format(Loc.T("RefSideYouText"), ReferralService.BonusMin, ReferralService.BonusMax)</small>
+                </div>
+            </div>
+
+            <h3>@Loc.T("RefHowTitle")</h3>
+            <ol class="ref-steps">
+                <li>@Loc.T("RefStep1")</li>
+                <li>@Loc.T("RefStep2")</li>
+                <li>@string.Format(Loc.T("RefStep3"), ReferralService.FriendDiscountPercent)</li>
+                <li>@Loc.T("RefStep4")</li>
+            </ol>
+
+            <h3>@Loc.T("RefYourCode")</h3>
+            <div class="ref-code-row">
+                <span class="ref-code" id="refCode" data-testid="referral-code">…</span>
+                <button type="button" class="ref-copy" data-ref-copy="code" data-testid="referral-copy-code">@Loc.T("RefCopyCode")</button>
+            </div>
+            <div class="ref-code-row mt-2">
+                <input type="text" readonly class="form-control ref-link" id="refLink" data-testid="referral-link" />
+                <button type="button" class="ref-copy" data-ref-copy="link" data-testid="referral-copy-link">@Loc.T("RefCopyLink")</button>
+            </div>
+            <div class="ref-toast" id="refToast" aria-live="polite"></div>
+
+            <div class="ref-share">
+                <a id="refWa" target="_blank" rel="noopener" class="ref-wa" data-testid="referral-share-whatsapp">WhatsApp</a>
+                <a id="refFb" target="_blank" rel="noopener" class="ref-fb" data-testid="referral-share-facebook">Facebook</a>
+                <a id="refMs" target="_blank" rel="noopener" class="ref-ms" data-testid="referral-share-messenger">Messenger</a>
+                <a id="refMail" class="ref-mail" data-testid="referral-share-email">E-mail</a>
+                <a id="refSms" class="ref-sms" data-testid="referral-share-sms">SMS</a>
+                <button type="button" id="refMore" class="ref-more" hidden data-testid="referral-share-more">@Loc.T("RefShareMore")</button>
+            </div>
+
+            <h3>@Loc.T("RefStatsTitle")</h3>
+            <div class="ref-stats">
+                <div class="ref-stat"><b id="refStatReg" data-testid="referral-stat-registered">0</b><span>@Loc.T("RefStatRegistered")</span></div>
+                <div class="ref-stat"><b id="refStatPaid" data-testid="referral-stat-paid">0</b><span>@Loc.T("RefStatPaid")</span></div>
+                <div class="ref-stat"><b id="refStatBonus" data-testid="referral-stat-bonus">0</b><span>@Loc.T("RefStatBonus")</span></div>
+            </div>
+            <div class="table-responsive mt-2">
+                <table class="table table-sm ref-table mb-0" data-testid="referral-friends-table">
+                    <thead><tr><th>E-mail</th><th>@Loc.T("RefColRegistered")</th><th>@Loc.T("RefColPackage")</th><th class="text-end">@Loc.T("RefColBonus")</th><th>@Loc.T("RefColStatus")</th></tr></thead>
+                    <tbody id="refFriends"></tbody>
+                </table>
+            </div>
+
+            <ul class="ref-rules">
+                <li>@string.Format(Loc.T("RefRule1"), ReferralService.BonusMin, ReferralService.BonusMax)</li>
+                <li>@Loc.T("RefRule2")</li>
+                <li>@Loc.T("RefRule3")</li>
+                <li>@Loc.T("RefRule4")</li>
+            </ul>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var T = @Html.Raw(JsonSerializer.Serialize(refI18n));
+    var modal = document.getElementById('refModal');
+    if (!modal) return;
+    var data = null;
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+    function fill(d) {
+        data = d;
+        var msg = T.share + ' ' + d.link, enc = encodeURIComponent(msg), link = encodeURIComponent(d.link);
+        $('refCode').textContent = d.code; $('refLink').value = d.link;
+        $('refWa').href = 'https://wa.me/?text=' + enc;
+        $('refFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + link;
+        $('refMs').href = /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'fb-messenger://share/?link=' + link : 'https://www.messenger.com/new';
+        $('refMail').href = 'mailto:?subject=' + encodeURIComponent(T.subject) + '&body=' + enc;
+        $('refSms').href = 'sms:?&body=' + enc;
+        $('refStatReg').textContent = d.registered; $('refStatPaid').textContent = d.paid; $('refStatBonus').textContent = d.bonus;
+        var rows = (d.friends || []).map(function (f) {
+            var st = f.status === 'granted' ? T.granted : f.status === 'blocked_same_card' ? T.blocked : T.waiting;
+            return '<tr><td>' + esc(f.email) + '</td><td>' + esc(f.registered) + '</td><td>' + esc(f.package ? f.package + ' (' + f.credits + ')' : '—') +
+                '</td><td class="text-end fw-bold">' + (f.bonus ? '+' + f.bonus : '—') + '</td><td>' + esc(st) + '</td></tr>';
+        }).join('');
+        $('refFriends').innerHTML = rows || '<tr><td colspan="5" class="text-muted">' + esc(T.none) + '</td></tr>';
+    }
+    function open() {
+        modal.hidden = false; void modal.offsetWidth; modal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        fetch('/Referral/My', { credentials: 'same-origin' })
+            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(fill)
+            .catch(function () { $('refToast').textContent = T.error; });
+    }
+    function close() {
+        modal.classList.remove('is-open'); document.body.style.overflow = '';
+        setTimeout(function () { modal.hidden = true; }, 200);
+    }
+    function toast(t) { $('refToast').textContent = t; setTimeout(function () { $('refToast').textContent = ''; }, 2500); }
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-ref-open]')) { e.preventDefault(); open(); }
+        else if (e.target.closest('[data-ref-close]')) close();
+        var c = e.target.closest('[data-ref-copy]');
+        if (c && data) {
+            var v = c.getAttribute('data-ref-copy') === 'code' ? data.code : data.link;
+            (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast(T.copied); }, function () {
+                $('refLink').select(); document.execCommand('copy'); toast(T.copied);
+            });
+        }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('is-open')) close(); });
+    if (navigator.share) {
+        $('refMore').hidden = false;
+        $('refMore').addEventListener('click', function () { if (data) navigator.share({ title: T.subject, text: T.share, url: data.link }).catch(function () { }); });
+    }
+})();
+</script>

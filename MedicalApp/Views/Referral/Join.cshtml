@@ -1,0 +1,49 @@
+﻿@{
+    ViewData["Title"] = Loc.T("RefJoinTitle");
+    var valid = ViewData["Valid"] as bool? == true;
+    var loggedIn = ViewData["LoggedIn"] as bool? == true;
+    var audience = ViewData["Audience"] as string ?? "Individual";
+    var audienceLabel = audience switch { "Cabinet" => Loc.T("UserTypeCabinet"), "Clinic" => Loc.T("UserTypeClinic"), _ => null };
+}
+<div class="container py-5 ref-join" data-testid="referral-join-page">
+    <div class="ref-join-card">
+        @if (valid)
+        {
+            <div class="ref-join-hero">
+                <div class="ref-join-badge" data-testid="referral-join-badge">&minus;@ReferralService.FriendDiscountPercent%</div>
+                <h1>@Loc.T("RefJoinTitle")</h1>
+                <p class="mb-0 fs-5">@string.Format(Loc.T("RefJoinLead"), ReferralService.FriendDiscountPercent)</p>
+            </div>
+            <div class="ref-join-body">
+                <p>@Loc.T("RefJoinWhat")</p>
+                <ol class="ref-steps mb-3">
+                    <li>@Loc.T("RefJoinStep1")</li>
+                    <li>@Loc.T("RefJoinStep2")</li>
+                    <li>@string.Format(Loc.T("RefJoinStep3"), ReferralService.FriendDiscountPercent)</li>
+                </ol>
+                @if (audienceLabel != null)
+                {
+                    <p class="small text-muted" data-testid="referral-join-audience">@string.Format(Loc.T("RefJoinAudience"), audienceLabel)</p>
+                }
+                <p class="small">@Loc.T("RefJoinCodeLabel") <b class="font-monospace" data-testid="referral-join-code">@ViewData["Code"]</b></p>
+                @if (loggedIn)
+                {
+                    <div class="alert alert-warning mb-0" data-testid="referral-join-logged-in">@Loc.T("RefJoinLoggedIn")</div>
+                }
+                else
+                {
+                    <a class="ref-cta" asp-controller="Home" asp-action="Auth" asp-route-tab="register" data-testid="referral-join-cta">@string.Format(Loc.T("RefJoinCta"), ReferralService.FriendDiscountPercent)</a>
+                    <a class="ms-3" asp-controller="Home" asp-action="Index" data-testid="referral-join-learn">@Loc.T("RefJoinLearn")</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="ref-join-body">
+                <h1 class="h3 fw-bold">@Loc.T("RefJoinInvalidTitle")</h1>
+                <p>@Loc.T("RefJoinInvalidText")</p>
+                <a class="ref-cta" asp-controller="Home" asp-action="Index" data-testid="referral-join-home">@Loc.T("RefJoinLearn")</a>
+            </div>
+        }
+    </div>
+</div>

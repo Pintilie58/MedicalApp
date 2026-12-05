@@ -8,8 +8,13 @@ namespace MedicalApp.Controllers
     public class HomeController : Controller
     {
         private readonly PromotionService _promotions;
+        private readonly ReferralService _referrals;
 
-        public HomeController(PromotionService promotions) => _promotions = promotions;
+        public HomeController(PromotionService promotions, ReferralService referrals)
+        {
+            _promotions = promotions;
+            _referrals = referrals;
+        }
 
         public async Task<IActionResult> Index()
         {
@@ -34,7 +39,7 @@ namespace MedicalApp.Controllers
         /// <c>Index.cshtml</c> view unchanged.
         /// </summary>
         [HttpGet]
-        public IActionResult Auth(string? tab = null, string? flow = null)
+        public async Task<IActionResult> Auth(string? tab = null, string? flow = null)
         {
             if (!string.IsNullOrEmpty(HttpContext.Session.GetString("UserEmail")))
                 return RedirectToAction("Dashboard", "Account");
@@ -43,6 +48,18 @@ namespace MedicalApp.Controllers
             ViewData["RegisterModel"] = new RegisterViewModel();
             if (!string.IsNullOrEmpty(tab))
                 ViewData["ActiveTab"] = tab; // "login" or "register"
+
+            // Friend invite (/r/CODE sets the cookie): pre-fill the code and the matching account type.
+            if (Request.Cookies.TryGetValue(ReferralService.CookieName, out var refCode))
+            {
+                var owner = await _referrals.FindOwnerAsync(refCode);
+                if (owner != null)
+                {
+                    var rm = (RegisterViewModel)ViewData["RegisterModel"]!;
+                    rm.PromoCode = owner.ReferralCode;
+                    rm.UserType = AccountTypes.Normalize(owner.UserType);
+                }
+            }
 
             // ?flow=free is set by Landing.cshtml's four "free interpretation"
             // CTAs (HeroCtaPrimary, PillarIndCta, CompareCta, PricingCta).

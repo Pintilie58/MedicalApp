@@ -1,4 +1,4 @@
-using MedicalApp.Data;
+﻿using MedicalApp.Data;
 using MedicalApp.Models;
 using MedicalApp.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +12,7 @@ namespace MedicalApp.Controllers
         private readonly IEmailService _emailService;
         private readonly PendingRegistrationStore _pendingStore;
         private readonly AdminSettings _adminSettings;
+        private readonly ReferralService _referrals;
         private readonly ILogger<AccountController> _logger;
 
         public AccountController(
@@ -19,8 +20,10 @@ namespace MedicalApp.Controllers
             IEmailService emailService,
             PendingRegistrationStore pendingStore,
             Microsoft.Extensions.Options.IOptions<AdminSettings> adminOptions,
+            ReferralService referrals,
             ILogger<AccountController> logger)
         {
+            _referrals = referrals;
             _db = db;
             _emailService = emailService;
             _pendingStore = pendingStore;
@@ -54,6 +57,16 @@ namespace MedicalApp.Controllers
             var promo = await _db.PromoCodes
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.Code.ToLower() == codeNorm);
+
+            if (promo == null && await _referrals.FindOwnerAsync(code) != null)
+            {
+                return Json(new
+                {
+                    valid = true,
+                    message = string.Format(Loc.T("RefCodeValid"), ReferralService.FriendDiscountPercent),
+                    credits = 0
+                });
+            }
 
             if (promo == null || !promo.IsCurrentlyValid())
             {
@@ -135,6 +148,8 @@ namespace MedicalApp.Controllers
             }
 
             var email = model.Email.Trim().ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(model.PromoCode) && Request.Cookies.TryGetValue(ReferralService.CookieName, out var refCookie))
+                model.PromoCode = refCookie;
 
             // Defensive: an email is considered "taken" if it exists in EITHER
             // the Users table OR in the Clinics table (orphan Clinic row left
@@ -272,13 +287,30 @@ namespace MedicalApp.Controllers
             // Promo credits go to the SEPARATE Bonus pool, NOT to user.Credite (paid).
             int bonusGranted = 0;
             string? appliedCode = null;
+            bool referralLinked = false, referralWrongModule = false;
+            await _referrals.AssignCodeAsync(user);
             if (!string.IsNullOrWhiteSpace(pending.PromoCode))
             {
                 var codeNorm = pending.PromoCode.Trim().ToLower();
                 var promo = await _db.PromoCodes
                     .FirstOrDefaultAsync(p => p.Code.ToLower() == codeNorm);
 
-                if (promo != null && promo.IsCurrentlyValid())
+                var refOwner = promo == null ? await _referrals.FindOwnerAsync(pending.PromoCode) : null;
+                if (refOwner != null)
+                {
+                    // Friend invite: freemium credit as usual + one-time 25% off the first package.
+                    user.BonusCredits = 1;
+                    user.BonusCreditsConsumed = 0;
+                    if (string.Equals(AccountTypes.Normalize(refOwner.UserType), user.UserType, StringComparison.OrdinalIgnoreCase))
+                    {
+                        user.ReferredByEmail = refOwner.Email;
+                        referralLinked = true;
+                    }
+                    else referralWrongModule = true;
+                    _logger.LogInformation("Referral code {Code} used at register by {Email} (linked={Linked}).",
+                        refOwner.ReferralCode, pending.Email, referralLinked);
+                }
+                else if (promo != null && promo.IsCurrentlyValid())
                 {
                     user.BonusCredits = promo.CreditsToAdd;
                     user.BonusCreditsConsumed = 0;
@@ -372,8 +404,18 @@ namespace MedicalApp.Controllers
             await _db.SaveChangesAsync();
             _pendingStore.Remove(email);
 
+            Response.Cookies.Delete(ReferralService.CookieName);
+
             // Build success message with promo info, so the user clearly sees the bonus
-            if (bonusGranted > 0)
+            if (referralLinked)
+            {
+                TempData["SuccessMessage"] = string.Format(Loc.T("RegistrationSuccessReferral"), ReferralService.FriendDiscountPercent);
+            }
+            else if (referralWrongModule)
+            {
+                TempData["SuccessMessage"] = Loc.T("RegistrationSuccessReferralWrongModule");
+            }
+            else if (bonusGranted > 0)
             {
                 TempData["SuccessMessage"] = string.Format(
                     Loc.T("RegistrationSuccessWithPromo"),

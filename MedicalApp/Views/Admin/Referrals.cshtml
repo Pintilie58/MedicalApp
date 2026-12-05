@@ -1,0 +1,76 @@
+@model IReadOnlyList<MedicalApp.Services.ReferralSummary>
+@{
+    ViewData["Title"] = "Recomandări";
+    var typeLabel = new Dictionary<string, string> { ["Individual"] = "B2C", ["Cabinet"] = "Cabinet", ["Clinic"] = "CAM" };
+}
+<div class="container py-4" data-testid="admin-referrals">
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+        <h2 class="mb-0 fw-bold" style="color:#B7791F">&#127873; Recomandări (Promovează și câștigă)</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm ms-auto">&larr; Admin</a>
+    </div>
+    <p class="text-muted small mb-3">
+        Prietenul primește @ReferralService.FriendDiscountPercent% reducere la primul pachet (o singură dată; nu se cumulează cu reducerile Admin — se aplică cea mai mare).
+        Cel care invită primește @ReferralService.BonusPercent% din creditele cumpărate de prieten, ca bonus (minim @ReferralService.BonusMin, maxim @ReferralService.BonusMax), o singură dată pentru fiecare prieten, numai după plata reală și nu dacă prietenul plătește cu același card.
+    </p>
+
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="small text-muted">Utilizatori care au invitat</div><div class="fs-4 fw-bold" data-testid="ref-admin-referrers">@Model.Count</div></div></div>
+        <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="small text-muted">Prieteni înscriși</div><div class="fs-4 fw-bold" data-testid="ref-admin-registered">@ViewBag.TotalReferred</div></div></div>
+        <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="small text-muted">Prieteni care au cumpărat</div><div class="fs-4 fw-bold text-success" data-testid="ref-admin-paid">@Model.Sum(m => m.Paid)</div></div></div>
+        <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="small text-muted">Credite bonus acordate</div><div class="fs-4 fw-bold" style="color:#B7791F" data-testid="ref-admin-bonus">@Model.Sum(m => m.BonusEarned)</div></div></div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info" data-testid="ref-admin-empty">Încă nu s-a înscris nimeni printr-un link de recomandare.</div>
+    }
+    else
+    {
+        <div class="table-responsive card shadow-sm">
+            <table class="table table-sm align-middle mb-0" data-testid="ref-admin-table">
+                <thead class="table-light">
+                    <tr><th>Cine a invitat</th><th>Modul</th><th>Cod</th><th class="text-end">Înscriși</th><th class="text-end">Au cumpărat</th><th class="text-end">Credite câștigate</th><th class="text-end">Blocate (același card)</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        var rowId = "ref-" + Math.Abs(r.Email.GetHashCode());
+                        <tr data-testid="ref-admin-row">
+                            <td class="fw-semibold">@r.Email</td>
+                            <td>@(typeLabel.TryGetValue(r.UserType, out var t) ? t : r.UserType)</td>
+                            <td class="font-monospace">@r.Code</td>
+                            <td class="text-end">@r.Registered</td>
+                            <td class="text-end text-success fw-bold">@r.Paid</td>
+                            <td class="text-end fw-bold" style="color:#B7791F">+@r.BonusEarned</td>
+                            <td class="text-end @(r.Blocked > 0 ? "text-danger fw-bold" : "text-muted")">@r.Blocked</td>
+                            <td><button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#@rowId">Prieteni</button></td>
+                        </tr>
+                        <tr class="collapse" id="@rowId">
+                            <td colspan="8" class="bg-light">
+                                <table class="table table-sm mb-0 small">
+                                    <thead><tr><th>Prieten</th><th>Înscris</th><th>Primul pachet</th><th class="text-end">Plătit</th><th class="text-end">Credite cumpărate</th><th class="text-end">Bonus acordat</th><th>Stare</th><th>Data plății</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var f in r.Friends)
+                                        {
+                                            var st = f.Status switch { "granted" => "Bonus acordat", "blocked_same_card" => "Blocat — același card", _ => "Nu a cumpărat încă" };
+                                            <tr>
+                                                <td>@f.Email</td>
+                                                <td>@f.RegisteredAt.ToString("dd.MM.yyyy")</td>
+                                                <td>@(f.PackageKey == null ? "—" : Loc.T(CreditPackages.GetByKey(f.PackageKey)?.NameKey ?? f.PackageKey))</td>
+                                                <td class="text-end">@(f.Status == null ? "—" : f.AmountEur.ToString("0.00") + " €")</td>
+                                                <td class="text-end">@(f.Status == null ? "—" : f.CreditsPurchased.ToString())</td>
+                                                <td class="text-end fw-bold">@(f.BonusCredits > 0 ? "+" + f.BonusCredits : "—")</td>
+                                                <td class="@(f.Status == "blocked_same_card" ? "text-danger" : "")">@st</td>
+                                                <td>@(f.PaidAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

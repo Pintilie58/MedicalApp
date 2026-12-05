@@ -156,6 +156,22 @@ namespace MedicalApp.Services
             catch (DbUpdateConcurrencyException) { _db.Entry(tx).State = EntityState.Detached; }
         }
 
+        /// <summary>Card fingerprint of a PaymentIntent (same card ⇒ same value). Null when unknown.</summary>
+        public virtual async Task<string?> GetCardFingerprintAsync(string paymentIntentId, CancellationToken ct = default)
+        {
+            try
+            {
+                var pi = await new PaymentIntentService(Client).GetAsync(paymentIntentId,
+                    new PaymentIntentGetOptions { Expand = new List<string> { "payment_method", "latest_charge" } }, cancellationToken: ct);
+                return pi.PaymentMethod?.Card?.Fingerprint ?? pi.LatestCharge?.PaymentMethodDetails?.Card?.Fingerprint;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Stripe: could not read card fingerprint for {Pi}.", paymentIntentId);
+                return null;
+            }
+        }
+
         /// <summary>Verifies the Stripe-Signature header and parses the event. Throws on bad signature.</summary>
         public Event ParseWebhook(string json, string? signatureHeader)
         {

@@ -19,6 +19,7 @@ namespace MedicalApp.Controllers
         private readonly StripePaymentService _stripe;
         private readonly PaymentSettings _payments;
         private readonly PromotionService _promotions;
+        private readonly ReferralService _referrals;
         private readonly ILogger<CreditsController> _logger;
 
         public CreditsController(
@@ -30,8 +31,10 @@ namespace MedicalApp.Controllers
             StripePaymentService stripe,
             IOptions<PaymentSettings> payments,
             PromotionService promotions,
+            ReferralService referrals,
             ILogger<CreditsController> logger)
         {
+            _referrals = referrals;
             _stripe = stripe;
             _promotions = promotions;
             _payments = payments.Value;
@@ -65,7 +68,8 @@ namespace MedicalApp.Controllers
             var promo = await _promotions.GetAsync(audience);
             ViewBag.PurchasesSuspended = promo.PurchasesSuspended;
             ViewBag.DiscountPercent = promo.HasDiscount ? promo.DiscountPercent : 0;
-            return View(await _promotions.PackagesForAsync(audience));
+            ViewBag.FriendDiscount = await _referrals.HasFriendDiscountAsync(user);
+            return View(await _referrals.PriceForAsync(user, await _promotions.PackagesForAsync(audience)));
         }
 
         // ---------- Checkout: show simulated card form ----------
@@ -88,12 +92,10 @@ namespace MedicalApp.Controllers
 
             // A package belongs to ONE audience: a cabinet must not buy the B2C
             // tiers by typing a URL, and vice versa.
-            var userType = await _db.Users.AsNoTracking()
-                .Where(u => u.Email == email)
-                .Select(u => u.UserType)
-                .FirstOrDefaultAsync();
-            if (!PackageMatchesAccount(selected, userType))
+            var buyer = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email);
+            if (!PackageMatchesAccount(selected, buyer?.UserType))
                 return RedirectToAction(nameof(Buy));
+            selected = (await _referrals.PriceForAsync(buyer, selected))!;
 
             ViewBag.Package = selected;
             ViewBag.UseStripe = _payments.UseStripe;
@@ -144,6 +146,7 @@ namespace MedicalApp.Controllers
             // active the card form no longer exists, so refuse a stray POST.
             if (_payments.UseStripe)
                 return RedirectToAction(nameof(Checkout), new { package = selected.Key });
+            selected = (await _referrals.PriceForAsync(user, selected))!;
 
             var outcome = await FulfillPurchaseAsync(user, selected, selected.PriceEur, paymentMethod: "simulated", providerReference: null);
             ApplyDemoUnlockTempData(outcome);
@@ -257,6 +260,20 @@ namespace MedicalApp.Controllers
                     email);
             }
 
+            // ---- Referral program: friend's FIRST purchase rewards the referrer (once) ----
+            if (isFirstPurchase && user.ReferredByEmail != null)
+            {
+                try
+                {
+                    await _referrals.ProcessFirstPurchaseAsync(user, selected, amountEur, paymentMethod,
+                        providerReference, $"{Request.Scheme}://{Request.Host}");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Referral processing failed after purchase by {Email}. Purchase is safe.", email);
+                }
+            }
+
             return new PurchaseOutcome(selected, demoUnlocked);
         }
 
@@ -307,6 +324,7 @@ namespace MedicalApp.Controllers
             }
             if (!PackageMatchesAccount(selected, user.UserType))
                 return RedirectToAction(nameof(Buy));
+            selected = (await _referrals.PriceForAsync(user, selected))!;
 
             var baseUrl = $"{Request.Scheme}://{Request.Host}";
             var successUrl = baseUrl + Url.Action(nameof(StripeSuccess)) + "?session_id={CHECKOUT_SESSION_ID}";

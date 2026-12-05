@@ -15,7 +15,8 @@
         int Credits,
         string Audience = "Individual",
         decimal? OriginalPriceEur = null,
-        int DiscountPercent = 0)
+        int DiscountPercent = 0,
+        bool IsReferral = false)
     {
         public bool IsDiscounted => DiscountPercent > 0 && OriginalPriceEur.HasValue;
         public decimal SavingEur => IsDiscounted ? OriginalPriceEur!.Value - PriceEur : 0m;

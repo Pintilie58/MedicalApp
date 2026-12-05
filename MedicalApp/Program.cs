@@ -208,6 +208,7 @@ builder.Services.AddScoped<CamCheckPdfsBuilder>();
 builder.Services.Configure<PaymentSettings>(builder.Configuration.GetSection("Payments"));
 builder.Services.AddScoped<StripePaymentService>();
 builder.Services.AddScoped<PromotionService>();
+builder.Services.AddScoped<ReferralService>();
 builder.Services.AddSingleton<CamBatchRegistry>();
 builder.Services.AddScoped<CamBatchService>();
 // CAM batches are queued in the database and executed by a background worker,
@@ -342,6 +343,13 @@ using (var scopedServices = app.Services.CreateScope())
         await StartupSeed.EnsureScaleOutInfrastructureAsync(app.Services, scaleOut, seedLogger);
         await StartupSeed.FailOrphanedInterpretationsAsync(app.Services, seedLogger, scaleOut);
         await LoincSeeder.EnsureSeededAsync(app.Services, app.Environment, seedLogger);
+        try
+        {
+            using var refScope = app.Services.CreateScope();
+            var n = await refScope.ServiceProvider.GetRequiredService<ReferralService>().BackfillCodesAsync();
+            if (n > 0) seedLogger.LogInformation("Referral: generated invite codes for {Count} existing users.", n);
+        }
+        catch (Exception ex) { seedLogger.LogWarning(ex, "Referral code backfill skipped (migration not applied yet?)."); }
     }
     catch (Exception ex)
     {

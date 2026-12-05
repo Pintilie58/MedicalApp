@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="~/css/password-toggle.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/mobile-tooltip.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/drag-drop-upload.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/referral.css" asp-append-version="true" />
 </head>
 <body>
     <header>
@@ -121,7 +122,10 @@
                         @* Hidden below 768px: the address is the widest item in the
                            bar (183px for a gmail account) and the least useful on a
                            phone — the user knows who they are logged in as. *@
-                        <span class="text-white small me-2 d-none d-md-inline">@_layoutEmail</span>
+                        <span class="ref-nav-wrap me-2">
+                            <span class="text-white small d-none d-md-inline" data-testid="navbar-user-email">@_layoutEmail</span>
+                            <button type="button" class="ref-nav-btn" data-ref-open data-testid="navbar-referral-btn">&#127873; @Loc.T("RefNavButton")</button>
+                        </span>
                         <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-sm btn-outline-light">@Loc.T("Logout")</button>
@@ -261,6 +265,11 @@
         } catch (e) { /* never break the page on a localization helper */ }
     })();
     </script>
+
+    @if (!string.IsNullOrEmpty(Context.Session.GetString("UserEmail")))
+    {
+        <partial name="_ReferralModal" />
+    }
 
     @await RenderSectionAsync("Scripts", required: false)
 

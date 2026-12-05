@@ -1152,3 +1152,10 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Endpoint `https://mymedicalapp.net/Credits/StripeWebhook` reactivat; test cumpărare reală → `checkout.session.completed` 200 OK.
 - Endpoint vechi sandbox (preview.emergentagent.com/api/stripe/webhook) — de șters de utilizator, irelevant.
 - Admin Pachete de credite: migrare aplicată local (Update-Database). Azure SQL: migrarea AddCreditPackageSettings trebuie aplicată ÎNAINTE de publicarea v3.
+
+## 2026-12-05 — Program de recomandare „Promovează și câștigă” (double-sided)
+- Reguli aprobate: toate 3 modulele, fiecare în modulul lui; prietenul: 25% la PRIMA cumpărare, o singură dată, un singur cod (setat la înregistrare), nu se cumulează cu reducerea Admin (se aplică cea mai mare, floor ca la Admin: 6→4, 11→8, 39→29, 89→66); cel care invită: credite BONUS = floor(25% × credite), min 1, max 20, o dată per prieten, doar după plată reală, NU dacă același card (fingerprint Stripe vs ultimele 10 plăți ale referrer-ului); referrer vede e-mailul complet al prietenilor.
+- Cod: Services/ReferralService.cs, Controllers/ReferralController.cs (/r/{code} cookie mm_ref 30 zile, /Referral/My JSON), Views/Referral/Join.cshtml, Views/Shared/_ReferralModal.cshtml, wwwroot/css/referral.css, Views/Admin/Referrals.cshtml (Admin → Recomandări), Models/ReferralReward.cs, User.ReferralCode/ReferredByEmail/ReferralDiscountUsedAt.
+- Integrare: AccountController (CheckPromoCode recunoaște cod prieten; VerifyEmail leagă + generează cod; cookie fallback), HomeController.Auth (precompletează codul + tipul contului), CreditsController (Buy/Checkout/StartStripe preț prieten; FulfillPurchaseAsync → ProcessFirstPurchaseAsync), StripePaymentService.GetCardFingerprintAsync, Program.cs backfill coduri la pornire. Texte en+ro (fr/es/de/it/pt cad pe engleză).
+- Migrare: 20261205225421_AddReferralProgram. Script Azure combinat idempotent (pachete + recomandări): MedicalApp/Docs/Migrare_v3_PachetePlusRecomandari.sql — OBLIGATORIU înainte de v3 (layout citește coloanele noi din Users).
+- Teste logice: /app/llmtest/reftest (23 PASS). UI netestat în pod (fără SQL Server) → validare locală de către utilizator.

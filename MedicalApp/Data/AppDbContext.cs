@@ -14,6 +14,7 @@ namespace MedicalApp.Data
         public DbSet<PromoCode> PromoCodes { get; set; } = null!;
         public DbSet<PromotionSetting> PromotionSettings { get; set; } = null!;
         public DbSet<CreditPackageSetting> CreditPackageSettings { get; set; } = null!;
+        public DbSet<ReferralReward> ReferralRewards { get; set; } = null!;
         public DbSet<Profile> Profiles { get; set; } = null!;
         public DbSet<LoincEntry> LoincDictionary { get; set; } = null!;
         public DbSet<LoincMatchCacheEntry> LoincMatchCache { get; set; } = null!;
@@ -59,6 +60,18 @@ namespace MedicalApp.Data
                 entity.Property(u => u.DataC).HasColumnType("datetime2");
                 entity.Property(u => u.LastLoginAt).HasColumnType("datetime2");
                 entity.Property(u => u.TotalPaid).HasColumnType("decimal(12,2)");
+                entity.Property(u => u.ReferralDiscountUsedAt).HasColumnType("datetime2");
+                entity.HasIndex(u => u.ReferralCode).IsUnique().HasFilter("[ReferralCode] IS NOT NULL");
+                entity.HasIndex(u => u.ReferredByEmail);
+            });
+
+            modelBuilder.Entity<ReferralReward>(entity =>
+            {
+                entity.ToTable("ReferralRewards");
+                entity.HasIndex(r => r.ReferredEmail).IsUnique();
+                entity.HasIndex(r => r.ReferrerEmail);
+                entity.Property(r => r.AmountEur).HasColumnType("decimal(10,2)");
+                entity.Property(r => r.CreatedAt).HasColumnType("datetime2");
             });
 
             modelBuilder.Entity<InterpretationHistory>(entity =>

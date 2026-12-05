@@ -1021,6 +1021,63 @@ namespace MedicalApp.Migrations
                     b.ToTable("Purchases", (string)null);
                 });
 
+            modelBuilder.Entity("MedicalApp.Models.ReferralReward", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AmountEur")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("BonusCredits")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CardFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreditsPurchased")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PackageKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ProviderReference")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("ReferredEmail")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ReferrerEmail")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReferredEmail")
+                        .IsUnique();
+
+                    b.HasIndex("ReferrerEmail");
+
+                    b.ToTable("ReferralRewards", (string)null);
+                });
+
             modelBuilder.Entity("MedicalApp.Models.User", b =>
                 {
                     b.Property<string>("Email")
@@ -1076,6 +1133,17 @@ namespace MedicalApp.Migrations
                     b.Property<DateTime?>("PasswordResetTokenExpiry")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ReferralCode")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<DateTime?>("ReferralDiscountUsedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReferredByEmail")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("RegistrationLanguage")
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
@@ -1089,6 +1157,12 @@ namespace MedicalApp.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Email");
+
+                    b.HasIndex("ReferralCode")
+                        .IsUnique()
+                        .HasFilter("[ReferralCode] IS NOT NULL");
+
+                    b.HasIndex("ReferredByEmail");
 
                     b.ToTable("Users", (string)null);
                 });

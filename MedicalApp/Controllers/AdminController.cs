@@ -1278,6 +1278,14 @@ namespace MedicalApp.Controllers
         // =====================================================================
         //  Credit packages — editable price / credits / active for the 8 built-in packages
         // =====================================================================
+        // Referral program overview: who invited whom, what they bought, bonus earned.
+        [HttpGet]
+        public async Task<IActionResult> Referrals([FromServices] ReferralService referrals)
+        {
+            ViewBag.TotalReferred = await _db.Users.CountAsync(u => u.ReferredByEmail != null);
+            return View(await referrals.GetAllSummariesAsync());
+        }
+
         [HttpGet]
         public async Task<IActionResult> CreditPackagesAdmin()
         {

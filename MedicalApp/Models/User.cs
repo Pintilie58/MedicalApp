@@ -96,6 +96,19 @@ namespace MedicalApp.Models
         [StringLength(5)]
         public string? RegistrationLanguage { get; set; }
 
+        // ----- Referral program (Dec 2026) -----
+
+        /// <summary>The user's own unique invite code (e.g. MA7K9X2).</summary>
+        [StringLength(12)]
+        public string? ReferralCode { get; set; }
+
+        /// <summary>Who invited this user (set once, at registration).</summary>
+        [StringLength(200)]
+        public string? ReferredByEmail { get; set; }
+
+        /// <summary>When the one-time friend discount was consumed (first purchase).</summary>
+        public DateTime? ReferralDiscountUsedAt { get; set; }
+
         // ----- Computed (NOT mapped to DB) -----
 
         /// <summary>Bonus credits still available.</summary>

@@ -1,0 +1,65 @@
+/* Referral program — "Promovează și câștigă" (navbar button, modal, /r/CODE page). */
+.ref-nav-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; line-height: 1.1; }
+.ref-nav-btn { border: 0; border-radius: 14px; padding: 2px 10px; font-size: .74rem; font-weight: 800; color: #1f2d24;
+  background: #F2C14E; box-shadow: 0 0 0 2px rgba(255,255,255,.85); cursor: pointer; white-space: nowrap;
+  transform: rotate(-2deg); animation: refPulse 2.6s ease-in-out infinite; transition: transform .2s ease, background-color .2s ease; }
+.ref-nav-btn:hover { background: #FFD56B; transform: rotate(0) scale(1.05); animation-play-state: paused; }
+@keyframes refPulse { 0%,100% { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 0 0 0 rgba(242,193,78,.55); }
+  50% { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 0 0 8px rgba(242,193,78,0); } }
+@media (prefers-reduced-motion: reduce) { .ref-nav-btn { animation: none; } }
+
+.ref-modal { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-start; justify-content: center; padding: 3vh 12px; overflow-y: auto; }
+.ref-modal[hidden] { display: none; }
+.ref-modal-backdrop { position: fixed; inset: 0; background: rgba(20,35,26,.55); backdrop-filter: blur(4px); opacity: 0; transition: opacity .2s ease; }
+.ref-modal-panel { position: relative; width: 100%; max-width: 760px; background: #fff; border-radius: 16px; border: 1px solid #7A9180;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25); opacity: 0; transform: translateY(18px) scale(.98); transition: opacity .2s ease, transform .2s ease; }
+.ref-modal.is-open .ref-modal-backdrop { opacity: 1; }
+.ref-modal.is-open .ref-modal-panel { opacity: 1; transform: none; }
+.ref-x { position: absolute; top: 8px; right: 12px; border: 0; background: transparent; font-size: 1.9rem; line-height: 1; color: #2E4A37; cursor: pointer; }
+.ref-head { background: #FFF3D1; border-radius: 16px 16px 0 0; padding: 12px 20px; font-weight: 800; color: #1f2d24; }
+.ref-body { padding: 18px 24px 22px; color: #1f2d24; }
+.ref-body h2 { font-size: 1.45rem; font-weight: 800; color: #2E4A37; margin-bottom: 4px; }
+.ref-body h3 { font-size: 1.02rem; font-weight: 800; color: #2E4A37; margin: 18px 0 8px; }
+.ref-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+@media (max-width: 575px) { .ref-sides { grid-template-columns: 1fr; } }
+.ref-side { border-radius: 12px; padding: 12px 14px; border: 1px solid #C9D6CC; background: #F4F8F5; }
+.ref-side.ref-you { background: #FFF8E4; border-color: #E9C46A; }
+.ref-side .ref-big { font-size: 1.7rem; font-weight: 800; color: #2E7D4F; line-height: 1.1; }
+.ref-side.ref-you .ref-big { color: #B7791F; }
+.ref-side small { display: block; color: #5b6e62; font-size: .78rem; }
+.ref-steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+.ref-steps li { counter-increment: s; position: relative; padding: 4px 0 4px 34px; font-size: .93rem; }
+.ref-steps li::before { content: counter(s); position: absolute; left: 0; top: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: #2E7D4F; color: #fff; font-weight: 800; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+.ref-code-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+.ref-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: .12em;
+  background: #1f2d24; color: #F2C14E; border-radius: 10px; padding: 6px 14px; }
+.ref-link { flex: 1 1 240px; font-size: .85rem; }
+.ref-copy { border: 2px solid #2E7D4F; background: #fff; color: #2E7D4F; font-weight: 700; border-radius: 22px; padding: 4px 14px;
+  transition: background-color .2s ease; }
+.ref-copy:hover { background: #E3F1E7; }
+.ref-share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ref-share a, .ref-share button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 22px; padding: 7px 14px;
+  font-weight: 700; font-size: .85rem; color: #fff; text-decoration: none; transition: transform .2s ease, opacity .2s ease; }
+.ref-share a:hover, .ref-share button:hover { transform: translateY(-1px); opacity: .92; color: #fff; }
+.ref-wa { background: #25D366; } .ref-fb { background: #1877F2; } .ref-ms { background: #0084FF; }
+.ref-mail { background: #4A5C50; } .ref-sms { background: #7A5AA8; } .ref-more { background: #2E7D4F; }
+.ref-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ref-stat { background: #F4F8F5; border: 1px solid #C9D6CC; border-radius: 10px; padding: 8px; text-align: center; }
+.ref-stat b { display: block; font-size: 1.4rem; color: #2E7D4F; }
+.ref-stat span { font-size: .74rem; color: #5b6e62; }
+.ref-table { font-size: .82rem; }
+.ref-rules { font-size: .72rem; color: #6B7B70; margin: 14px 0 0; padding-left: 18px; }
+.ref-toast { font-size: .78rem; color: #2E7D4F; font-weight: 700; min-height: 1.1em; }
+
+.ref-join { max-width: 760px; margin: 0 auto; }
+.ref-join-card { background: #fff; border: 1px solid #C9D6CC; border-radius: 18px; overflow: hidden; box-shadow: 0 14px 40px rgba(43,48,45,.12); }
+.ref-join-hero { background: linear-gradient(135deg, #4A5C50 0%, #2E7D4F 100%); color: #fff; padding: 34px 30px 28px; position: relative; }
+.ref-join-hero h1 { font-size: 2rem; font-weight: 800; margin: 0 0 8px; }
+.ref-join-badge { position: absolute; top: 18px; right: 18px; background: #F2C14E; color: #1f2d24; font-weight: 800; font-size: 1.4rem;
+  padding: 10px 16px; border-radius: 14px; transform: rotate(6deg); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+@media (max-width: 575px) { .ref-join-badge { position: static; display: inline-block; margin-bottom: 10px; transform: rotate(-3deg); } }
+.ref-join-body { padding: 24px 30px 28px; }
+.ref-cta { display: inline-block; background: #F2C14E; color: #1f2d24; font-weight: 800; border-radius: 26px; padding: 12px 26px;
+  text-decoration: none; transition: transform .2s ease, background-color .2s ease; }
+.ref-cta:hover { background: #FFD56B; color: #1f2d24; transform: translateY(-2px); }

@@ -1,4 +1,4 @@
-@model IReadOnlyList<MedicalApp.Services.CreditPackage>
+﻿@model IReadOnlyList<MedicalApp.Services.CreditPackage>
 @{
     ViewData["Title"] = Loc.T("BuyCreditsTitle");
     var lowCreditsWarning = TempData["LowCreditsWarning"] as string;
@@ -30,6 +30,12 @@
     {
         <div class="alert alert-warning text-center fs-5 py-4" data-testid="credits-suspended">
             <i class="bi bi-pause-circle me-2"></i>@Loc.T("PromoPurchasesSuspended")
+        </div>
+    }
+    else if (ViewBag.FriendDiscount == true)
+    {
+        <div class="alert alert-warning text-center fw-semibold" data-testid="credits-friend-banner">
+            &#127873; @string.Format(Loc.T("RefBuyBanner"), ReferralService.FriendDiscountPercent)
         </div>
     }
     else if ((int)(ViewBag.DiscountPercent ?? 0) > 0)

@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = Loc.T("AppTitle");
     var loginModel = ViewData["LoginModel"] as LoginViewModel ?? new LoginViewModel();
     var registerModel = ViewData["RegisterModel"] as RegisterViewModel ?? new RegisterViewModel();
@@ -319,6 +319,7 @@
                         .catch(function () { /* keep neutral on network error */ });
                 }, 350);
             });
+            if (input.value.trim() !== '') input.dispatchEvent(new Event('input'));
         })();
 
         // CAM/CM: arată câmpurile clinicii sau ale cabinetului, după tipul de cont.
