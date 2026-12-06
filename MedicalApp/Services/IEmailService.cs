@@ -1,7 +1,10 @@
-namespace MedicalApp.Services
+﻿namespace MedicalApp.Services
 {
     public interface IEmailService
     {
+        /// <summary>HTML + plain-text alternative (mail apps that can't show HTML display the text).</summary>
+        Task SendEmailAsync(string toEmail, string subject, string htmlBody, string textBody) => SendEmailAsync(toEmail, subject, htmlBody);
+
         Task SendEmailAsync(string toEmail, string subject, string htmlBody);
 
         Task SendEmailWithAttachmentAsync(

@@ -3,7 +3,7 @@
 @{
     var refI18n = new Dictionary<string, string>
     {
-        ["share"] = ReferralInvite.ShareText(),
+        ["copiedText"] = Loc.T("RefCopiedText"),
         ["subject"] = Loc.T("RefShareSubject"),
         ["copied"] = Loc.T("RefCopied"),
         ["none"] = Loc.T("RefNoFriends"),
@@ -59,6 +59,7 @@
             </div>
             <div class="ref-actions">
                 <button type="button" class="ref-act" id="refEmailMe" data-testid="referral-email-me">&#9993;&#65039; @Loc.T("RefEmailMeBtn")</button>
+                <button type="button" class="ref-act" data-ref-copy="text" data-testid="referral-copy-text">&#128203; @Loc.T("RefCopyTextBtn")</button>
                 <a class="ref-act" href="/Referral/Invitation" data-testid="referral-download">&#11015;&#65039; @Loc.T("RefDownloadBtn")</a>
             </div>
             @Html.AntiForgeryToken()
@@ -110,7 +111,7 @@
     function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
     function fill(d) {
         data = d;
-        var msg = T.share + ' ' + d.link, enc = encodeURIComponent(msg), link = encodeURIComponent(d.link);
+        var enc = encodeURIComponent(d.text), link = encodeURIComponent(d.link);
         $('refCode').textContent = d.code; $('refLink').value = d.link;
         $('refWa').href = 'https://wa.me/?text=' + enc;
         $('refFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + link;
@@ -147,9 +148,12 @@
         else if (e.target.closest('[data-ref-close]')) close();
         var c = e.target.closest('[data-ref-copy]');
         if (c && data) {
-            var v = c.getAttribute('data-ref-copy') === 'code' ? data.code : data.link;
-            (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast(T.copied); }, function () {
-                $('refLink').select(); document.execCommand('copy'); toast(T.copied);
+            var kind = c.getAttribute('data-ref-copy');
+            var v = kind === 'code' ? data.code : kind === 'text' ? data.text : data.link;
+            var ok = kind === 'text' ? T.copiedText : T.copied;
+            (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast(ok); }, function () {
+                var ta = document.createElement('textarea'); ta.value = v; document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); ta.remove(); toast(ok);
             });
         }
     });
@@ -165,7 +169,7 @@
     });
     if (navigator.share) {
         $('refMore').hidden = false;
-        $('refMore').addEventListener('click', function () { if (data) navigator.share({ title: T.subject, text: T.share, url: data.link }).catch(function () { }); });
+        $('refMore').addEventListener('click', function () { if (data) navigator.share({ title: T.subject, text: data.text }).catch(function () { }); });
     }
 })();
 </script>

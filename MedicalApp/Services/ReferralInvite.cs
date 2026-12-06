@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using QRCoder;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -14,35 +14,36 @@ namespace MedicalApp.Services
         public static IEnumerable<string> Features() =>
             Enumerable.Range(1, FeatureCount).Select(i => Loc.T("RefFeat" + i));
 
-        /// <summary>Plain text for WhatsApp / SMS / e-mail; the link is appended by the caller.</summary>
-        public static string ShareText() =>
+        private static string Offer() =>
+            string.Format(Loc.T("RefShareOffer"), ReferralService.FriendDiscountPercent).TrimEnd(':', ' ', '：') + ".";
+
+        /// <summary>The one invitation text used everywhere: WhatsApp, SMS, e-mail, copy, plain-text e-mail part.</summary>
+        public static string FullText(string link, string code) =>
+            "🎁 " + Loc.T("RefInviteHeader").ToUpperInvariant() + "\n\n" +
             Loc.T("RefShareIntro") + "\n" +
             string.Join("\n", Features().Select(f => "✅ " + f)) + "\n\n" +
-            string.Format(Loc.T("RefShareOffer"), ReferralService.FriendDiscountPercent);
+            "👉 " + Offer() + "\n" +
+            Loc.T("RefInviteJoinHere") + "\n" + link + "\n\n" +
+            "🔑 " + Loc.T("RefJoinCodeLabel") + " " + code + "\n" +
+            "🎉 " + Loc.T("RefJoinStep2");
 
+        /// <summary>Same text, lightly coloured; only simple tags so it survives "Forward" in any mail app.</summary>
         public static string EmailHtml(string link, string code)
         {
-            var pct = ReferralService.FriendDiscountPercent;
             string E(string s) => WebUtility.HtmlEncode(s);
-            var feats = string.Join("", Features().Select(f =>
-                $"<li style=\"margin:4px 0\">&#9989; {E(f)}</li>"));
-            return $@"<div style=""font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1f2d24"">
-  <p style=""background:#FFF6DD;border:1px dashed #E0B341;border-radius:10px;padding:12px 14px;font-size:14px"">{E(Loc.T("RefEmailMeNote"))}</p>
-  <div style=""border:1px solid #DDE8E0;border-radius:16px;overflow:hidden"">
-    <div style=""background:#2E7D4F;color:#fff;padding:18px 22px"">
-      <div style=""font-size:13px;opacity:.85"">www.MyMedicalApp.net</div>
-      <div style=""font-size:22px;font-weight:bold;margin-top:4px"">{E(Loc.T("RefImgTitle"))}</div>
-    </div>
-    <div style=""padding:20px 22px"">
-      <div style=""font-size:42px;font-weight:800;color:#2E7D4F;line-height:1"">&minus;{pct}%</div>
-      <div style=""font-size:15px;margin-bottom:14px"">{E(Loc.T("RefImgOff"))}</div>
-      <p style=""margin:0 0 6px;font-weight:bold"">{E(Loc.T("RefImgWhat"))}</p>
-      <ul style=""list-style:none;padding:0;margin:0 0 16px"">{feats}</ul>
-      <p style=""margin:0 0 14px"">{E(Loc.T("RefJoinCodeLabel"))} <b style=""font-family:monospace;font-size:18px;letter-spacing:2px"">{E(code)}</b></p>
-      <a href=""{E(link)}"" style=""display:inline-block;background:#F4B63F;color:#1f2d24;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px"">{E(string.Format(Loc.T("RefJoinCta"), pct))}</a>
-      <p style=""font-size:12px;color:#5b6b60;margin:14px 0 0"">{E(link)}</p>
-    </div>
-  </div>
+            var feats = string.Join("<br>", Features().Select(f => "&#9989; " + E(f)));
+            var l = E(link);
+            return $@"<div style=""font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1f2d24;max-width:600px"">
+<p style=""color:#6b7b70;font-size:13px;margin:0 0 4px"">{E(Loc.T("RefEmailMeNote"))}</p>
+<p style=""margin:0 0 18px;color:#c9d6cd"">────────────────────────</p>
+<p style=""margin:0 0 14px;font-size:20px;font-weight:bold;color:#2E7D4F"">&#127873; {E(Loc.T("RefInviteHeader").ToUpperInvariant())}</p>
+<p style=""margin:0 0 6px"">{E(Loc.T("RefShareIntro"))}</p>
+<p style=""margin:0 0 16px"">{feats}</p>
+<p style=""margin:0 0 4px;font-weight:bold;color:#B7791F;font-size:16px"">&#128073; {E(Offer())}</p>
+<p style=""margin:0 0 2px"">{E(Loc.T("RefInviteJoinHere"))}</p>
+<p style=""margin:0 0 16px;font-size:17px""><a href=""{l}"" style=""color:#1a5fb4;font-weight:bold"">{l}</a></p>
+<p style=""margin:0 0 2px"">&#128273; {E(Loc.T("RefJoinCodeLabel"))} <b style=""color:#2E7D4F;letter-spacing:1px"">{E(code)}</b></p>
+<p style=""margin:0"">&#127881; {E(Loc.T("RefJoinStep2"))}</p>
 </div>";
         }
 

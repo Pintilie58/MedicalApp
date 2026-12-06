@@ -33,8 +33,8 @@ namespace MedicalApp.Controllers
             var link = LinkFor(code);
             try
             {
-                await _email.SendEmailWithAttachmentAsync(email, Loc.T("RefShareSubject"),
-                    ReferralInvite.EmailHtml(link, code), ReferralInvite.ImagePng(link, code), $"Invitatie-MyMedicalApp-{code}.png");
+                await _email.SendEmailAsync(email, Loc.T("RefShareSubject"),
+                    ReferralInvite.EmailHtml(link, code), ReferralInvite.FullText(link, code));
             }
             catch (Exception ex)
             {
@@ -90,6 +90,7 @@ namespace MedicalApp.Controllers
             {
                 code,
                 link = LinkFor(code),
+                text = ReferralInvite.FullText(LinkFor(code), code),
                 registered = s.Registered,
                 paid = s.Paid,
                 bonus = s.BonusEarned,

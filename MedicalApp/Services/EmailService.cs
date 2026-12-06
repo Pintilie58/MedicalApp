@@ -1,4 +1,4 @@
-using MailKit.Net.Smtp;
+﻿using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
@@ -34,16 +34,19 @@ namespace MedicalApp.Services
             IEnumerable<(byte[] Bytes, string FileName, string MimeType)> attachments)
             => SendInternalAsync(toEmail, subject, htmlBody, attachments);
 
+        public Task SendEmailAsync(string toEmail, string subject, string htmlBody, string textBody)
+            => SendInternalAsync(toEmail, subject, htmlBody, Array.Empty<(byte[], string, string)>(), textBody);
+
         private async Task SendInternalAsync(
             string toEmail, string subject, string htmlBody,
-            IEnumerable<(byte[] Bytes, string FileName, string MimeType)> attachments)
+            IEnumerable<(byte[] Bytes, string FileName, string MimeType)> attachments, string? textBody = null)
         {
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(_settings.SenderName, _settings.SenderEmail));
             message.To.Add(MailboxAddress.Parse(toEmail));
             message.Subject = subject;
 
-            var builder = new BodyBuilder { HtmlBody = htmlBody };
+            var builder = new BodyBuilder { HtmlBody = htmlBody, TextBody = textBody };
 
             foreach (var (bytes, fileName, mimeType) in attachments)
             {

@@ -1176,3 +1176,8 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Fereastră: bară de progres spre bonusul financiar (prieteni cu bonus acordat — fără „același card”; ţintă = FinancialBonusFriends+1 = 11). JSON /Referral/My: granted, goal. Admin badge folosește Granted.
 - ReferralReminderService (BackgroundService, la 1h, lease „referral-reminder”): prieteni invitați, înscriși de ≥7 zile (și ≤60 zile), fără cumpărare → UN e-mail în limba lor (RefRemind*), revendicare atomică ExecuteUpdate pe Users.ReferralReminderSentAt. Link din Referral:PublicBaseUrl (appsettings.json).
 - Migrare nouă 20261206…_AddReferralReminder (coloană Users.ReferralReminderSentAt); scriptul Azure combinat regenerat (include 3 migrări). Teste: remtest 5/5 (SQLite), reftest ALL PASS.
+
+## 2026-12-06 — Invitația ca text (fără atașament)
+- ReferralInvite.FullText(link, code) = textul unic folosit peste tot (WhatsApp, SMS, mailto, „Mai multe…”, Copiază textul, partea text/plain a e-mailului). Antet „🎁 INVITAȚIE DE LA UN PRIETEN”, 7 funcții, oferta, link scris întreg, cod, prima interpretare gratuită.
+- E-mail „Transmite invitația în e-mailul tău”: HTML colorat simplu (doar <p>/<br>/<a>/<b>) + alternativă text (IEmailService.SendEmailAsync(to, subj, html, text) — metodă implicită în interfață; EmailService setează BodyBuilder.TextBody). Fără atașament PNG (bug vechi: SendEmailWithAttachmentAsync marca orice atașament ca application/pdf).
+- Fereastră: 3 butoane egale — E-mail, Copiază textul invitației, Descarcă imaginea (Status / Story). /Referral/My returnează și `text`.
