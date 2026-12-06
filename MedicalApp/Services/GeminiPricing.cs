@@ -1,4 +1,4 @@
-namespace MedicalApp.Services
+﻿namespace MedicalApp.Services
 {
     /// <summary>
     /// Configured via appsettings.json -> "GeminiPricing".
@@ -34,11 +34,11 @@ namespace MedicalApp.Services
             OutputPerMillionUsd = 9.00m,
         };
 
-        /// <summary>Gemini Flash-Lite tier (e.g. gemini-3.1-flash-lite).</summary>
+        /// <summary>Gemini Flash-Lite tier (gemini-3.5-flash-lite, Dec 2026 pricing).</summary>
         public ModelPrice FlashLite { get; set; } = new ModelPrice
         {
-            InputPerMillionUsd = 0.25m,
-            OutputPerMillionUsd = 1.50m,
+            InputPerMillionUsd = 0.30m,
+            OutputPerMillionUsd = 2.50m,
         };
 
         /// <summary>

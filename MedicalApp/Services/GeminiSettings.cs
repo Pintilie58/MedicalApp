@@ -1,4 +1,4 @@
-namespace MedicalApp.Services
+﻿namespace MedicalApp.Services
 {
     /// <summary>
     /// Configured via appsettings.json -> "Gemini".
@@ -12,7 +12,7 @@ namespace MedicalApp.Services
     public class GeminiSettings
     {
         public string ApiKey { get; set; } = string.Empty;
-        public string Model { get; set; } = "gemini-2.5-flash";
+        public string Model { get; set; } = "gemini-3.5-flash-lite";
 
         /// <summary>
         /// Base of the Gemini REST API. Only ever changed to point the app at a
@@ -73,13 +73,13 @@ namespace MedicalApp.Services
         public string PipelineMode { get; set; } = "monolithic";
 
         /// <summary>Stage A — table extraction. Speed + reading accuracy, no reasoning needed.</summary>
-        public string ExtractorModel { get; set; } = "gemini-2.5-flash";
+        public string ExtractorModel { get; set; } = "gemini-3.5-flash-lite";
 
         /// <summary>Stage B — per-analyte explanations. High volume of short texts.</summary>
-        public string ExplainModel { get; set; } = "gemini-2.5-flash";
+        public string ExplainModel { get; set; } = "gemini-3.5-flash-lite";
 
         /// <summary>Stage C — narrative, correlations, recommendations. Real reasoning; tiny input.</summary>
-        public string NarrativeModel { get; set; } = "gemini-2.5-flash";
+        public string NarrativeModel { get; set; } = "gemini-3.5-flash-lite";
 
         /// <summary>thinkingLevel for Gemini 3.x: minimal | low | medium | high.</summary>
         public string ExtractorThinkingLevel { get; set; } = "low";

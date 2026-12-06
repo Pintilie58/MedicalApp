@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text.Json;
 using MedicalApp.Models;
 using Microsoft.Extensions.Options;
@@ -53,7 +53,9 @@ namespace MedicalApp.Services
                 var body = new
                 {
                     contents = new[] { new { role = "user", parts = new[] { new { text = prompt } } } },
-                    generationConfig = new { temperature = 0.3, maxOutputTokens = 1024, thinkingConfig = new { thinkingBudget = 0 } }
+                    generationConfig = _settings.Model.StartsWith("gemini-3", StringComparison.OrdinalIgnoreCase)
+                        ? (object)new { maxOutputTokens = 1024, thinkingConfig = new { thinkingLevel = "minimal" } }
+                        : new { temperature = 0.3, maxOutputTokens = 1024, thinkingConfig = new { thinkingBudget = 0 } }
                 };
                 var url = $"{_settings.BaseUrl.TrimEnd('/')}/models/{_settings.Model}:generateContent?key={_settings.ApiKey}";
                 using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);

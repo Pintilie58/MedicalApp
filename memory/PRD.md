@@ -1185,3 +1185,11 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 ## 2026-12-06 — Mesaj de bun venit pentru prietenul invitat
 - Views/Shared/_ReferralWelcome.cshtml: fereastră „Bun venit… −25%… Alege pachetul / Mai târziu”, afișată o dată per autentificare (Session "RefWelcome", setat la auto-login după verificarea e-mailului dacă referralLinked și la Login dacă HasFriendDiscount), până la prima cumpărare. Layout o randează și șterge flag-ul.
 - Dashboard: bandă permanentă „Cadou de la prietenul tău…” + buton „Alege pachetul” cât timp reducerea e nefolosită. Texte RefWelcome*/RefDashBanner în 7 limbi. Fără modificări DB.
+
+## 2026-12-06 — Migrare Gemini 2.5 Flash → 3.5 Flash-Lite (decizia utilizatorului: direct, fără test A/B)
+- Google redirecționează gemini-2.5-flash → gemini-3.5-flash-lite din 1 dec 2026; utilizatorul nu a observat anomalii.
+- appsettings.json + GeminiSettings implicit: Model, ExtractorModel, ExplainModel, NarrativeModel = "gemini-3.5-flash-lite". Fallback-urile neschimbate (gemini-2.5-pro, gemini-3.1-pro-preview) — de revizuit când Google le retrage.
+- PhenoAgeService: pentru gemini-3.x trimite thinkingLevel "minimal" fără temperature (înainte thinkingBudget=0 → risc 400 → comentariu lipsă).
+- Interpretarea principală: neschimbată (ThinkingBudget -1 ⇒ nu se trimite thinkingConfig ⇒ implicit „minimal” la 3.5, identic cu ce rulează live din 1 dec). temperature ignorată de 3.5.
+- Prețuri FlashLite: 0,30 / 2,50 USD per 1M (appsettings + GeminiPricing).
+- De verificat în Azure: să nu existe variabila de mediu Gemini__Model care suprascrie setarea.
