@@ -1165,3 +1165,8 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Pagină publică nouă /Home/Terms (Views/Home/Terms.cshtml), secțiunea #recomandari cu 9 reguli, în 7 limbi (chei TermsPageTitle/TermsRef1..9). Link din subsolul landing + subsolul aplicației + fereastra „Promovează și câștigă” + pagina de invitație.
 - NOTĂ: aplicația nu avea pagină de Termeni (linkul din subsol era „#”); acum pagina conține DOAR regulile programului — restul termenilor generali și Confidențialitate/GDPR rămân de furnizat de utilizator (text juridic).
 - Admin → Recomandări rămâne în română (doar pentru admin).
+
+## 2026-12-06 — Completări „Promovează și câștigă”
+- Text nou „Tu primești +25% credite bonus la numărul de credite cumpărate de prieten.”; pasul 5 „> 10 prieteni plătitori → bonus financiar” (ReferralService.FinancialBonusFriends=10; acordare MANUALĂ de Admin; Admin → Recomandări arată insignă 🏆 la >10 plătitori). Condițiile bonusului financiar NU sunt încă în Termeni.
+- Mesajul de distribuire (WhatsApp/e-mail/SMS) conține 7 funcții (RefFeat1..7) — ReferralInvite.ShareText().
+- Butoane noi: „Transmite invitația în e-mailul tău” (POST /Referral/EmailMe, antiforgery, 1/minut, HTML + PNG atașat) și „Descarcă invitația” (GET /Referral/Invitation → PNG 1080×1350 cu QR, QuestPDF GenerateImages + pachet NuGet QRCoder 1.9.0). Toate în 7 limbi.

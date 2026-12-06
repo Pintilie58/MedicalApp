@@ -3,14 +3,15 @@
 @{
     var refI18n = new Dictionary<string, string>
     {
-        ["share"] = string.Format(Loc.T("RefShareText"), ReferralService.FriendDiscountPercent),
+        ["share"] = ReferralInvite.ShareText(),
         ["subject"] = Loc.T("RefShareSubject"),
         ["copied"] = Loc.T("RefCopied"),
         ["none"] = Loc.T("RefNoFriends"),
         ["waiting"] = Loc.T("RefStatusWaiting"),
         ["granted"] = Loc.T("RefStatusGranted"),
         ["blocked"] = Loc.T("RefStatusBlocked"),
-        ["error"] = Loc.T("RefLoadError")
+        ["error"] = Loc.T("RefLoadError"),
+        ["sending"] = Loc.T("RefEmailMeSending")
     };
 }
 <div class="ref-modal" id="refModal" hidden role="dialog" aria-modal="true" aria-labelledby="refModalTitle" data-testid="referral-modal">
@@ -31,7 +32,8 @@
                 <div class="ref-side ref-you" data-testid="referral-side-you">
                     <small>@Loc.T("RefSideYou")</small>
                     <div class="ref-big">+@ReferralService.BonusPercent%</div>
-                    <small>@string.Format(Loc.T("RefSideYouText"), ReferralService.BonusMin, ReferralService.BonusMax)</small>
+                    <div class="ref-big-sub">@Loc.T("RefSideYouBonus")</div>
+                    <small>@Loc.T("RefSideYouText")</small>
                 </div>
             </div>
 
@@ -41,6 +43,7 @@
                 <li>@Loc.T("RefStep2")</li>
                 <li>@string.Format(Loc.T("RefStep3"), ReferralService.FriendDiscountPercent)</li>
                 <li>@Loc.T("RefStep4")</li>
+                <li class="ref-step-star" data-testid="referral-step-5">@string.Format(Loc.T("RefStep5"), ReferralService.FinancialBonusFriends)</li>
             </ol>
 
             <h3>@Loc.T("RefYourCode")</h3>
@@ -52,6 +55,11 @@
                 <input type="text" readonly class="form-control ref-link" id="refLink" data-testid="referral-link" />
                 <button type="button" class="ref-copy" data-ref-copy="link" data-testid="referral-copy-link">@Loc.T("RefCopyLink")</button>
             </div>
+            <div class="ref-actions">
+                <button type="button" class="ref-act" id="refEmailMe" data-testid="referral-email-me">&#9993;&#65039; @Loc.T("RefEmailMeBtn")</button>
+                <a class="ref-act" href="/Referral/Invitation" data-testid="referral-download">&#11015;&#65039; @Loc.T("RefDownloadBtn")</a>
+            </div>
+            @Html.AntiForgeryToken()
             <div class="ref-toast" id="refToast" aria-live="polite"></div>
 
             <div class="ref-share">
@@ -136,6 +144,15 @@
         }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('is-open')) close(); });
+    $('refEmailMe').addEventListener('click', function () {
+        var btn = this, tok = modal.querySelector('input[name="__RequestVerificationToken"]');
+        btn.disabled = true; $('refToast').textContent = T.sending;
+        fetch('/Referral/EmailMe', { method: 'POST', credentials: 'same-origin', headers: { 'RequestVerificationToken': tok ? tok.value : '' } })
+            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(function (d) { $('refToast').textContent = d.message; })
+            .catch(function () { $('refToast').textContent = T.error; })
+            .then(function () { setTimeout(function () { btn.disabled = false; }, 3000); });
+    });
     if (navigator.share) {
         $('refMore').hidden = false;
         $('refMore').addEventListener('click', function () { if (data) navigator.share({ title: T.subject, text: T.share, url: data.link }).catch(function () { }); });

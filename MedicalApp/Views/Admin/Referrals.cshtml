@@ -1,4 +1,4 @@
-@model IReadOnlyList<MedicalApp.Services.ReferralSummary>
+﻿@model IReadOnlyList<MedicalApp.Services.ReferralSummary>
 @{
     ViewData["Title"] = "Recomandări";
     var typeLabel = new Dictionary<string, string> { ["Individual"] = "B2C", ["Cabinet"] = "Cabinet", ["Clinic"] = "CAM" };
@@ -36,7 +36,12 @@
                     {
                         var rowId = "ref-" + Math.Abs(r.Email.GetHashCode());
                         <tr data-testid="ref-admin-row">
-                            <td class="fw-semibold">@r.Email</td>
+                            <td class="fw-semibold">@r.Email
+                                @if (r.Paid > ReferralService.FinancialBonusFriends)
+                                {
+                                    <span class="badge bg-warning text-dark ms-1" data-testid="ref-admin-financial-badge">&#127942; peste @ReferralService.FinancialBonusFriends plătitori — bonus financiar</span>
+                                }
+                            </td>
                             <td>@(typeLabel.TryGetValue(r.UserType, out var t) ? t : r.UserType)</td>
                             <td class="font-monospace">@r.Code</td>
                             <td class="text-end">@r.Registered</td>

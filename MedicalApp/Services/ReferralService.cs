@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using MedicalApp.Data;
 using MedicalApp.Models;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +22,8 @@ namespace MedicalApp.Services
         public const int BonusPercent = 25;
         public const int BonusMin = 1;
         public const int BonusMax = 20;
+        /// <summary>More than this many paying friends ⇒ financial bonus from MyMedicalApp (handled manually by Admin).</summary>
+        public const int FinancialBonusFriends = 10;
         public const string CookieName = "mm_ref";
         private const string Alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 

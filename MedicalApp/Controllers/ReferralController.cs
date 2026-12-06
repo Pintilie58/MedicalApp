@@ -1,4 +1,4 @@
-using MedicalApp.Services;
+﻿using MedicalApp.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MedicalApp.Controllers
@@ -6,8 +6,54 @@ namespace MedicalApp.Controllers
     public class ReferralController : Controller
     {
         private readonly ReferralService _referrals;
+        private readonly IEmailService _email;
+        private readonly ILogger<ReferralController> _logger;
 
-        public ReferralController(ReferralService referrals) => _referrals = referrals;
+        public ReferralController(ReferralService referrals, IEmailService email, ILogger<ReferralController> logger)
+        {
+            _referrals = referrals;
+            _email = email;
+            _logger = logger;
+        }
+
+        private string LinkFor(string code) => $"{Request.Scheme}://{Request.Host}/r/{code}";
+
+        // Sends the ready-to-forward invitation (HTML + PNG card) to the signed-in user's own address.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EmailMe()
+        {
+            var email = HttpContext.Session.GetString("UserEmail");
+            if (string.IsNullOrEmpty(email)) return Unauthorized();
+            var last = HttpContext.Session.GetString("RefMailAt");
+            if (last != null && DateTime.UtcNow - DateTime.Parse(last, null, System.Globalization.DateTimeStyles.RoundtripKind) < TimeSpan.FromSeconds(60))
+                return Json(new { ok = false, message = Loc.T("RefEmailMeWait") });
+
+            var code = await _referrals.EnsureCodeAsync(email);
+            var link = LinkFor(code);
+            try
+            {
+                await _email.SendEmailWithAttachmentAsync(email, Loc.T("RefShareSubject"),
+                    ReferralInvite.EmailHtml(link, code), ReferralInvite.ImagePng(link, code), $"Invitatie-MyMedicalApp-{code}.png");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Referral invite e-mail to {Email} failed.", email);
+                return Json(new { ok = false, message = Loc.T("RefLoadError") });
+            }
+            HttpContext.Session.SetString("RefMailAt", DateTime.UtcNow.ToString("O"));
+            return Json(new { ok = true, message = string.Format(Loc.T("RefEmailMeSent"), email) });
+        }
+
+        // Downloadable PNG invitation card (with QR code) in the user's UI language.
+        [HttpGet]
+        public async Task<IActionResult> Invitation()
+        {
+            var email = HttpContext.Session.GetString("UserEmail");
+            if (string.IsNullOrEmpty(email)) return Unauthorized();
+            var code = await _referrals.EnsureCodeAsync(email);
+            return File(ReferralInvite.ImagePng(LinkFor(code), code), "image/png", $"Invitatie-MyMedicalApp-{code}.png");
+        }
 
         // Public invite link: mymedicalapp.net/r/MA7K9X2 — remembers the code for 30 days.
         [HttpGet("r/{code}")]
@@ -43,7 +89,7 @@ namespace MedicalApp.Controllers
             return Json(new
             {
                 code,
-                link = $"{Request.Scheme}://{Request.Host}/r/{code}",
+                link = LinkFor(code),
                 registered = s.Registered,
                 paid = s.Paid,
                 bonus = s.BonusEarned,

@@ -63,3 +63,12 @@
 .ref-cta { display: inline-block; background: #F2C14E; color: #1f2d24; font-weight: 800; border-radius: 26px; padding: 12px 26px;
   text-decoration: none; transition: transform .2s ease, background-color .2s ease; }
 .ref-cta:hover { background: #FFD56B; color: #1f2d24; transform: translateY(-2px); }
+.ref-side .ref-big-sub { font-weight: 800; color: #B7791F; font-size: .95rem; margin-top: -2px; }
+.ref-steps li.ref-step-star { font-weight: 700; color: #8a5a00; }
+.ref-steps li.ref-step-star::marker { color: #B7791F; }
+.ref-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ref-act { flex: 1 1 220px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 2px solid #B7791F;
+    background: #FFF6DD; color: #6b4600; font-weight: 700; border-radius: 22px; padding: 7px 14px; text-decoration: none;
+    transition: transform .15s ease, background-color .15s ease; }
+.ref-act:hover { background: #FFE9AE; color: #4d3300; transform: translateY(-1px); }
+.ref-act:disabled { opacity: .6; cursor: wait; }
