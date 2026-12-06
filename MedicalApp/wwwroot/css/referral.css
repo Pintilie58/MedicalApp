@@ -78,3 +78,8 @@
 .ref-goal-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #E0B341, #2E7D4F); border-radius: 999px; transition: width .8s ease; }
 .ref-goal.is-done { background: #E8F5EC; border-color: #9ED0AE; }
 .ref-goal.is-done .ref-goal-text { color: #1f5e39; }
+.ref-welcome { max-width: 560px; margin-top: 8vh; }
+.ref-welcome-big { font-size: 4rem; font-weight: 900; color: #2E7D4F; line-height: 1; margin: 6px 0 4px; animation: refPop .6s ease-out both; }
+.ref-welcome-list { list-style: none; padding: 0; margin: 12px auto 0; max-width: 420px; text-align: left; }
+.ref-welcome-list li { margin: 6px 0; }
+@keyframes refPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }

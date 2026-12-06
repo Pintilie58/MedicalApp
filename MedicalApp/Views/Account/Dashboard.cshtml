@@ -15,6 +15,13 @@
             {
                 <div class="alert alert-success">@successMessage</div>
             }
+            @if (ViewBag.FriendDiscount == true)
+            {
+                <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2" data-testid="dashboard-friend-banner">
+                    <div class="fw-semibold">&#127873; @string.Format(Loc.T("RefDashBanner"), ReferralService.FriendDiscountPercent)</div>
+                    <a class="btn btn-warning fw-bold" asp-controller="Credits" asp-action="Buy" data-testid="dashboard-friend-cta">@Loc.T("RefWelcomeCta") &rarr;</a>
+                </div>
+            }
 
             @{
                 // Stored as strings by CreditsController: TempData number round-tripping

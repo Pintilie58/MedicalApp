@@ -1181,3 +1181,7 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - ReferralInvite.FullText(link, code) = textul unic folosit peste tot (WhatsApp, SMS, mailto, „Mai multe…”, Copiază textul, partea text/plain a e-mailului). Antet „🎁 INVITAȚIE DE LA UN PRIETEN”, 7 funcții, oferta, link scris întreg, cod, prima interpretare gratuită.
 - E-mail „Transmite invitația în e-mailul tău”: HTML colorat simplu (doar <p>/<br>/<a>/<b>) + alternativă text (IEmailService.SendEmailAsync(to, subj, html, text) — metodă implicită în interfață; EmailService setează BodyBuilder.TextBody). Fără atașament PNG (bug vechi: SendEmailWithAttachmentAsync marca orice atașament ca application/pdf).
 - Fereastră: 3 butoane egale — E-mail, Copiază textul invitației, Descarcă imaginea (Status / Story). /Referral/My returnează și `text`.
+
+## 2026-12-06 — Mesaj de bun venit pentru prietenul invitat
+- Views/Shared/_ReferralWelcome.cshtml: fereastră „Bun venit… −25%… Alege pachetul / Mai târziu”, afișată o dată per autentificare (Session "RefWelcome", setat la auto-login după verificarea e-mailului dacă referralLinked și la Login dacă HasFriendDiscount), până la prima cumpărare. Layout o randează și șterge flag-ul.
+- Dashboard: bandă permanentă „Cadou de la prietenul tău…” + buton „Alege pachetul” cât timp reducerea e nefolosită. Texte RefWelcome*/RefDashBanner în 7 limbi. Fără modificări DB.

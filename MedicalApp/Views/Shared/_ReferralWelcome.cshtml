@@ -1,0 +1,34 @@
+@* Shown once right after login to invited friends who still have their first-purchase discount. *@
+@{ var pct = ReferralService.FriendDiscountPercent; }
+<div class="ref-modal" id="refWelcome" role="dialog" aria-modal="true" aria-labelledby="refWelcomeTitle" data-testid="referral-welcome-modal">
+    <div class="ref-modal-backdrop" data-refw-close></div>
+    <div class="ref-modal-panel ref-welcome">
+        <button type="button" class="ref-x" data-refw-close aria-label="@Loc.T("DeckCloseLabel")" data-testid="referral-welcome-close">&times;</button>
+        <div class="ref-head">&#127873; @Loc.T("RefWelcomeHead")</div>
+        <div class="ref-body text-center">
+            <div class="ref-welcome-big">&minus;@pct%</div>
+            <h2 id="refWelcomeTitle">@string.Format(Loc.T("RefWelcomeTitle"), pct)</h2>
+            <p>@Loc.T("RefWelcomeText")</p>
+            <ul class="ref-welcome-list">
+                <li>&#9989; @Loc.T("RefWelcomeP1")</li>
+                <li>&#9989; @Loc.T("RefWelcomeP2")</li>
+                <li>&#9989; @Loc.T("RefWelcomeP3")</li>
+            </ul>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                <a class="ref-cta" asp-area="" asp-controller="Credits" asp-action="Buy" data-testid="referral-welcome-cta">@Loc.T("RefWelcomeCta") &rarr;</a>
+                <button type="button" class="btn btn-link text-secondary" data-refw-close data-testid="referral-welcome-later">@Loc.T("RefWelcomeLater")</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var m = document.getElementById('refWelcome');
+    if (!m) return;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () { m.classList.add('is-open'); });
+    function close() { m.classList.remove('is-open'); document.body.style.overflow = ''; setTimeout(function () { m.remove(); }, 200); }
+    m.addEventListener('click', function (e) { if (e.target.closest('[data-refw-close]')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.contains(m)) close(); });
+})();
+</script>

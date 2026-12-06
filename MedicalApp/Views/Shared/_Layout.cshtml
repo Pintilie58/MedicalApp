@@ -270,6 +270,11 @@
     @if (!string.IsNullOrEmpty(Context.Session.GetString("UserEmail")))
     {
         <partial name="_ReferralModal" />
+        if (Context.Session.GetString("RefWelcome") == "1")
+        {
+            Context.Session.Remove("RefWelcome");
+            <partial name="_ReferralWelcome" />
+        }
     }
 
     @await RenderSectionAsync("Scripts", required: false)

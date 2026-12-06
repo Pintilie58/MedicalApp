@@ -444,6 +444,7 @@ namespace MedicalApp.Controllers
             // straight to the right destination for their account type.
             HttpContext.Session.SetString("UserEmail", user.Email);
             HttpContext.Session.SetString("JustLoggedIn", "1");
+            if (referralLinked) HttpContext.Session.SetString("RefWelcome", "1");
 
             if (string.Equals(user.UserType, "Clinic", StringComparison.OrdinalIgnoreCase))
             {
@@ -549,6 +550,8 @@ namespace MedicalApp.Controllers
 
             HttpContext.Session.SetString("UserEmail", user.Email);
             HttpContext.Session.SetString("JustLoggedIn", "1");
+            if (await _referrals.HasFriendDiscountAsync(user))
+                HttpContext.Session.SetString("RefWelcome", "1");
             // Cache ClinicId la login pentru utilizatorii de tip "Clinic", să
             // putem evita query-ul "SELECT Id FROM Clinics WHERE UserEmail=..."
             // pe căile hot (cum e polling-ul de progress care rulează la 3s).
@@ -637,6 +640,7 @@ namespace MedicalApp.Controllers
                 return RedirectToAction("Index", "Dashboard", new { area = "CAM", personal = 1 });
             }
 
+            ViewBag.FriendDiscount = await _referrals.HasFriendDiscountAsync(user);
             return View(user);
         }
 
