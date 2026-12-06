@@ -1140,6 +1140,9 @@ namespace MedicalApp.Migrations
                     b.Property<DateTime?>("ReferralDiscountUsedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("ReferralReminderSentAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ReferredByEmail")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");

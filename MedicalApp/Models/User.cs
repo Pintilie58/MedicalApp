@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace MedicalApp.Models
 {
@@ -108,6 +108,9 @@ namespace MedicalApp.Models
 
         /// <summary>When the one-time friend discount was consumed (first purchase).</summary>
         public DateTime? ReferralDiscountUsedAt { get; set; }
+
+        /// <summary>When the one-time "your 25% is waiting" reminder was sent (7 days after sign-up).</summary>
+        public DateTime? ReferralReminderSentAt { get; set; }
 
         // ----- Computed (NOT mapped to DB) -----
 

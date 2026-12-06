@@ -209,6 +209,7 @@ builder.Services.Configure<PaymentSettings>(builder.Configuration.GetSection("Pa
 builder.Services.AddScoped<StripePaymentService>();
 builder.Services.AddScoped<PromotionService>();
 builder.Services.AddScoped<ReferralService>();
+builder.Services.AddHostedService<ReferralReminderService>();
 builder.Services.AddSingleton<CamBatchRegistry>();
 builder.Services.AddScoped<CamBatchService>();
 // CAM batches are queued in the database and executed by a background worker,

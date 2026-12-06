@@ -72,3 +72,9 @@
     transition: transform .15s ease, background-color .15s ease; }
 .ref-act:hover { background: #FFE9AE; color: #4d3300; transform: translateY(-1px); }
 .ref-act:disabled { opacity: .6; cursor: wait; }
+.ref-goal { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #FFF6DD; border: 1px solid #F1D48A; }
+.ref-goal-text { font-weight: 700; color: #6b4600; font-size: .92rem; }
+.ref-goal-bar { height: 10px; border-radius: 999px; background: #F3E3B5; margin-top: 8px; overflow: hidden; }
+.ref-goal-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #E0B341, #2E7D4F); border-radius: 999px; transition: width .8s ease; }
+.ref-goal.is-done { background: #E8F5EC; border-color: #9ED0AE; }
+.ref-goal.is-done .ref-goal-text { color: #1f5e39; }

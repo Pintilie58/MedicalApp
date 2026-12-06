@@ -9,7 +9,11 @@ namespace MedicalApp.Services
         int CreditsPurchased, int BonusCredits, string? Status, DateTime? PaidAt);
 
     public sealed record ReferralSummary(string Email, string UserType, string? Code, int Registered, int Paid,
-        int BonusEarned, int Blocked, IReadOnlyList<ReferralFriend> Friends);
+        int BonusEarned, int Blocked, IReadOnlyList<ReferralFriend> Friends)
+    {
+        /// <summary>Paying friends that count for the financial bonus (same-card purchases excluded).</summary>
+        public int Granted => Friends.Count(f => f.Status == ReferralReward.StatusGranted);
+    }
 
     /// <summary>
     /// Double-sided referral program: the friend gets 25% off the FIRST package (once, never stacked

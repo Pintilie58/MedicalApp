@@ -37,7 +37,7 @@
                         var rowId = "ref-" + Math.Abs(r.Email.GetHashCode());
                         <tr data-testid="ref-admin-row">
                             <td class="fw-semibold">@r.Email
-                                @if (r.Paid > ReferralService.FinancialBonusFriends)
+                                @if (r.Granted > ReferralService.FinancialBonusFriends)
                                 {
                                     <span class="badge bg-warning text-dark ms-1" data-testid="ref-admin-financial-badge">&#127942; peste @ReferralService.FinancialBonusFriends plătitori — bonus financiar</span>
                                 }

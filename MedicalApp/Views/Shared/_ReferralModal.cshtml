@@ -11,7 +11,9 @@
         ["granted"] = Loc.T("RefStatusGranted"),
         ["blocked"] = Loc.T("RefStatusBlocked"),
         ["error"] = Loc.T("RefLoadError"),
-        ["sending"] = Loc.T("RefEmailMeSending")
+        ["sending"] = Loc.T("RefEmailMeSending"),
+        ["goal"] = Loc.T("RefGoalProgress"),
+        ["goalDone"] = string.Format(Loc.T("RefGoalReached"), ReferralService.FinancialBonusFriends)
     };
 }
 <div class="ref-modal" id="refModal" hidden role="dialog" aria-modal="true" aria-labelledby="refModalTitle" data-testid="referral-modal">
@@ -77,6 +79,10 @@
                 <div class="ref-stat"><b id="refStatPaid" data-testid="referral-stat-paid">0</b><span>@Loc.T("RefStatPaid")</span></div>
                 <div class="ref-stat"><b id="refStatBonus" data-testid="referral-stat-bonus">0</b><span>@Loc.T("RefStatBonus")</span></div>
             </div>
+            <div class="ref-goal" id="refGoal" data-testid="referral-goal">
+                <div class="ref-goal-text" id="refGoalText" data-testid="referral-goal-text"></div>
+                <div class="ref-goal-bar"><span id="refGoalBar"></span></div>
+            </div>
             <div class="table-responsive mt-2">
                 <table class="table table-sm ref-table mb-0" data-testid="referral-friends-table">
                     <thead><tr><th>E-mail</th><th>@Loc.T("RefColRegistered")</th><th>@Loc.T("RefColPackage")</th><th class="text-end">@Loc.T("RefColBonus")</th><th>@Loc.T("RefColStatus")</th></tr></thead>
@@ -111,6 +117,10 @@
         $('refMs').href = /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'fb-messenger://share/?link=' + link : 'https://www.messenger.com/new';
         $('refMail').href = 'mailto:?subject=' + encodeURIComponent(T.subject) + '&body=' + enc;
         $('refSms').href = 'sms:?&body=' + enc;
+        var g = d.granted || 0, goal = d.goal || 11;
+        $('refGoalText').textContent = g >= goal ? T.goalDone : T.goal.replace('{0}', g).replace('{1}', goal - g);
+        $('refGoal').classList.toggle('is-done', g >= goal);
+        $('refGoalBar').style.width = Math.min(100, Math.round(g * 100 / goal)) + '%';
         $('refStatReg').textContent = d.registered; $('refStatPaid').textContent = d.paid; $('refStatBonus').textContent = d.bonus;
         var rows = (d.friends || []).map(function (f) {
             var st = f.status === 'granted' ? T.granted : f.status === 'blocked_same_card' ? T.blocked : T.waiting;

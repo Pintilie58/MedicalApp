@@ -1170,3 +1170,9 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Text nou „Tu primești +25% credite bonus la numărul de credite cumpărate de prieten.”; pasul 5 „> 10 prieteni plătitori → bonus financiar” (ReferralService.FinancialBonusFriends=10; acordare MANUALĂ de Admin; Admin → Recomandări arată insignă 🏆 la >10 plătitori). Condițiile bonusului financiar NU sunt încă în Termeni.
 - Mesajul de distribuire (WhatsApp/e-mail/SMS) conține 7 funcții (RefFeat1..7) — ReferralInvite.ShareText().
 - Butoane noi: „Transmite invitația în e-mailul tău” (POST /Referral/EmailMe, antiforgery, 1/minut, HTML + PNG atașat) și „Descarcă invitația” (GET /Referral/Invitation → PNG 1080×1350 cu QR, QuestPDF GenerateImages + pachet NuGet QRCoder 1.9.0). Toate în 7 limbi.
+
+## 2026-12-06 — Prag motivant + Memento prieteni
+- Un cod de invitație e reutilizabil de oricâți prieteni; fiecare prieten îl folosește o singură dată (la înregistrare) și primește 25% o singură dată.
+- Fereastră: bară de progres spre bonusul financiar (prieteni cu bonus acordat — fără „același card”; ţintă = FinancialBonusFriends+1 = 11). JSON /Referral/My: granted, goal. Admin badge folosește Granted.
+- ReferralReminderService (BackgroundService, la 1h, lease „referral-reminder”): prieteni invitați, înscriși de ≥7 zile (și ≤60 zile), fără cumpărare → UN e-mail în limba lor (RefRemind*), revendicare atomică ExecuteUpdate pe Users.ReferralReminderSentAt. Link din Referral:PublicBaseUrl (appsettings.json).
+- Migrare nouă 20261206…_AddReferralReminder (coloană Users.ReferralReminderSentAt); scriptul Azure combinat regenerat (include 3 migrări). Teste: remtest 5/5 (SQLite), reftest ALL PASS.

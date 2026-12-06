@@ -127,6 +127,23 @@ BEGIN
     VALUES (N'20261205225421_AddReferralProgram', N'9.0.0');
 END;
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206143519_AddReferralReminder'
+)
+BEGIN
+    ALTER TABLE [Users] ADD [ReferralReminderSentAt] datetime2 NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261206143519_AddReferralReminder'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261206143519_AddReferralReminder', N'9.0.0');
+END;
+
 COMMIT;
 GO
 

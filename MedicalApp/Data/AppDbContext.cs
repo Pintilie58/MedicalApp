@@ -61,6 +61,7 @@ namespace MedicalApp.Data
                 entity.Property(u => u.LastLoginAt).HasColumnType("datetime2");
                 entity.Property(u => u.TotalPaid).HasColumnType("decimal(12,2)");
                 entity.Property(u => u.ReferralDiscountUsedAt).HasColumnType("datetime2");
+                entity.Property(u => u.ReferralReminderSentAt).HasColumnType("datetime2");
                 entity.HasIndex(u => u.ReferralCode).IsUnique().HasFilter("[ReferralCode] IS NOT NULL");
                 entity.HasIndex(u => u.ReferredByEmail);
             });

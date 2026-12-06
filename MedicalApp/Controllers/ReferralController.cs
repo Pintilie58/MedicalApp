@@ -93,6 +93,8 @@ namespace MedicalApp.Controllers
                 registered = s.Registered,
                 paid = s.Paid,
                 bonus = s.BonusEarned,
+                granted = s.Granted,
+                goal = ReferralService.FinancialBonusFriends + 1,
                 friends = s.Friends.Select(f => new
                 {
                     email = f.Email,
