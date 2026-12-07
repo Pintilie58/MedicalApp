@@ -1207,3 +1207,4 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 
 ## 2026-12-07 — Linkul de invitație păstrează limba
 - ReferralController.LinkFor adaugă ?l=<limba UI curentă a celui care invită> (dacă e una din cele 7). /r/{code}?l=xx setează cookie-ul de cultură (1 an) și redirecționează la /r/{code} → toată pagina se afișează în limba linkului. Linkurile vechi fără ?l= funcționează ca înainte (limba vizitatorului).
+- 2026-12-07: Landing meniu sus + subsol: link „Promovează și câștigă” + pastila NOU (deschide _ReferralLandingModal).
