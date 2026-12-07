@@ -16,7 +16,13 @@ namespace MedicalApp.Controllers
             _logger = logger;
         }
 
-        private string LinkFor(string code) => $"{Request.Scheme}://{Request.Host}/r/{code}";
+        // The link carries the inviter's current UI language, so the friend sees the page in that language.
+        private string LinkFor(string code)
+        {
+            var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            var q = SupportedLanguagesConfig.All.Any(x => x.Code == lang) ? $"?l={lang}" : "";
+            return $"{Request.Scheme}://{Request.Host}/r/{code}{q}";
+        }
 
         // Sends the ready-to-forward invitation (HTML + PNG card) to the signed-in user's own address.
         [HttpPost]
@@ -57,8 +63,17 @@ namespace MedicalApp.Controllers
 
         // Public invite link: mymedicalapp.net/r/MA7K9X2 — remembers the code for 30 days.
         [HttpGet("r/{code}")]
-        public async Task<IActionResult> Join(string code)
+        public async Task<IActionResult> Join(string code, string? l = null)
         {
+            if (!string.IsNullOrEmpty(l) && SupportedLanguagesConfig.All.Any(x => x.Code == l))
+            {
+                Response.Cookies.Append(
+                    Microsoft.AspNetCore.Localization.CookieRequestCultureProvider.DefaultCookieName,
+                    Microsoft.AspNetCore.Localization.CookieRequestCultureProvider.MakeCookieValue(new Microsoft.AspNetCore.Localization.RequestCulture(l)),
+                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true });
+                // Reload without ?l= so the whole page (layout included) renders in that language.
+                return Redirect($"/r/{Uri.EscapeDataString(code)}");
+            }
             var owner = await _referrals.FindOwnerAsync(code);
             ViewData["Valid"] = owner != null;
             ViewData["Code"] = owner?.ReferralCode;

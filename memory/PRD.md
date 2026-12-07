@@ -1204,3 +1204,6 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Landing.cshtml: al doilea sticker (portocaliu, înclinat invers, puls decalat) lângă „NOU!! Vârsta biologică!” → deschide Views/Home/_ReferralLandingModal.cshtml (aceeași carcasă .bio-modal): −25% / +25% credite bonus, 5 pași, unde găsești linkul, reguli + link Termeni, CTA „Creează-ți contul și primește linkul tău”.
 - Bandă verde sub hero: „Dosar medical, Evoluție grafică și Comparații — gratuite pentru totdeauna!” (LandFreeBand).
 - Texte noi RefLandBadge/RefLandWhere/RefLandCta/LandFreeBand în 7 limbi; CSS în landing.css (secțiunea „Dec 2026”).
+
+## 2026-12-07 — Linkul de invitație păstrează limba
+- ReferralController.LinkFor adaugă ?l=<limba UI curentă a celui care invită> (dacă e una din cele 7). /r/{code}?l=xx setează cookie-ul de cultură (1 an) și redirecționează la /r/{code} → toată pagina se afișează în limba linkului. Linkurile vechi fără ?l= funcționează ca înainte (limba vizitatorului).
