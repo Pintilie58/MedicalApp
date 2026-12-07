@@ -1067,6 +1067,8 @@ Emit ONLY these fields, STRICT JSON, no markdown fences:
                         thoughts = th.GetInt32();
                 }
                 LastThoughtsTokenCount = thoughts;
+                if (root.TryGetProperty("modelVersion", out var mv) && mv.ValueKind == JsonValueKind.String)
+                    AiModelWatch.Report(modelName, mv.GetString());
             }
             catch (InvalidOperationException) { throw; }
             catch (Exception ex)

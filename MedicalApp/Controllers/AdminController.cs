@@ -1278,6 +1278,130 @@ namespace MedicalApp.Controllers
         // =====================================================================
         //  Credit packages — editable price / credits / active for the 8 built-in packages
         // =====================================================================
+        // ===== Admin → Modele AI: change / block Gemini models without a redeploy =====
+        private const string AiOkPrefix = "AiOk:";
+
+        [HttpGet]
+        public async Task<IActionResult> AiModels([FromServices] AiModelConfigService ai)
+        {
+            var row = await _db.AiModelSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1);
+            ViewBag.Row = row;
+            ViewBag.Effective = ai.Compute(row);
+            ViewBag.Defaults = ai.Defaults;
+            ViewBag.History = await _db.AiModelSettingHistory.AsNoTracking().OrderByDescending(h => h.ChangedAt).Take(30).ToListAsync();
+            var since = DateTime.UtcNow.AddDays(-7);
+            ViewBag.Stats = await _db.AiUsageLogs.AsNoTracking().Where(l => l.CreatedAt >= since)
+                .GroupBy(l => l.ModelUsed)
+                .Select(g => new Tuple<string, int, int>(g.Key, g.Count(), g.Count(x => x.Status != "success")))
+                .ToListAsync();
+            var seen = await _db.AiUsageLogs.AsNoTracking().Where(l => l.CreatedAt >= DateTime.UtcNow.AddDays(-90))
+                .Select(l => l.ModelUsed).Distinct().ToListAsync();
+            ViewBag.Suggestions = new[] { "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-pro-preview", "gemini-2.5-pro" }
+                .Concat(seen).Where(m => !string.IsNullOrWhiteSpace(m) && m.StartsWith("gemini", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            ViewBag.Redirects = AiModelWatch.Recent(TimeSpan.FromDays(7));
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> TestAiModel([FromServices] AiModelConfigService ai, string model)
+        {
+            if (string.IsNullOrWhiteSpace(model) || model.Length > 80) return BadRequest();
+            var r = await ai.TestAsync(model);
+            if (r.Ok) HttpContext.Session.SetString(AiOkPrefix + r.Model.ToLowerInvariant(), DateTime.UtcNow.ToString("O"));
+            return Json(r);
+        }
+
+        private bool AiTestedRecently(string model)
+        {
+            var v = HttpContext.Session.GetString(AiOkPrefix + model.Trim().ToLowerInvariant());
+            return v != null && DateTime.UtcNow - DateTime.Parse(v, null, System.Globalization.DateTimeStyles.RoundtripKind) < TimeSpan.FromMinutes(60);
+        }
+
+        private async Task SnapshotAiAsync(string action)
+        {
+            var cur = await _db.AiModelSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1);
+            _db.AiModelSettingHistory.Add(new AiModelSettingHistory
+            {
+                ChangedBy = HttpContext.Session.GetString("UserEmail") ?? "admin", Action = action,
+                MainModel = cur?.MainModel, FallbackModel = cur?.FallbackModel, SecondaryFallbackModel = cur?.SecondaryFallbackModel,
+                BlockedModels = cur?.BlockedModels, ThinkingLevel = cur?.ThinkingLevel, TimeoutSeconds = cur?.TimeoutSeconds
+            });
+        }
+
+        private async Task<IActionResult> WriteAiAsync(AiModelConfigService ai, AiModelSetting? values, string action)
+        {
+            await SnapshotAiAsync(action);
+            var row = await _db.AiModelSettings.FirstOrDefaultAsync(x => x.Id == 1);
+            if (values == null) { if (row != null) _db.AiModelSettings.Remove(row); }
+            else
+            {
+                if (row == null) { row = new AiModelSetting { Id = 1 }; _db.AiModelSettings.Add(row); }
+                row.MainModel = values.MainModel; row.FallbackModel = values.FallbackModel; row.SecondaryFallbackModel = values.SecondaryFallbackModel;
+                row.BlockedModels = values.BlockedModels; row.ThinkingLevel = values.ThinkingLevel; row.TimeoutSeconds = values.TimeoutSeconds;
+                row.UpdatedAt = DateTime.UtcNow; row.UpdatedBy = HttpContext.Session.GetString("UserEmail") ?? "admin";
+            }
+            await _db.SaveChangesAsync();
+            ai.Apply(values == null ? null : row);
+            _logger.LogInformation("Admin {Admin}: AI models {Action}.", HttpContext.Session.GetString("UserEmail"), action);
+            TempData["SuccessMessage"] = "Setările AI au fost salvate și se aplică imediat (pe celelalte servere în max. 30 de secunde).";
+            return RedirectToAction(nameof(AiModels));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveAiModels([FromServices] AiModelConfigService ai, string mainModel, string? fallbackModel,
+            string? secondaryFallbackModel, string? blockedModels, string? thinkingLevel, int? timeoutSeconds)
+        {
+            string N(string? x) => (x ?? "").Trim();
+            var blocked = AiModelConfigService.ParseBlocked(blockedModels);
+            var cur = ai.Compute(await _db.AiModelSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1));
+            var errors = new List<string>();
+            if (N(mainModel) == "") errors.Add("Modelul principal este obligatoriu.");
+            foreach (var (label, m) in new[] { ("principal", N(mainModel)), ("rezerva 1", N(fallbackModel)), ("rezerva 2", N(secondaryFallbackModel)) })
+            {
+                if (m == "") continue;
+                if (blocked.Contains(m.ToLowerInvariant())) errors.Add($"Modelul {label} ({m}) este în lista de modele blocate.");
+                var unchanged = string.Equals(m, cur.Main, StringComparison.OrdinalIgnoreCase) || string.Equals(m, cur.Fallback, StringComparison.OrdinalIgnoreCase)
+                                || string.Equals(m, cur.Secondary, StringComparison.OrdinalIgnoreCase);
+                if (!unchanged && !AiTestedRecently(m)) errors.Add($"Modelul {label} ({m}) trebuie testat cu succes înainte de salvare (butonul Testează).");
+            }
+            var lvl = N(thinkingLevel).ToLowerInvariant();
+            if (lvl != "" && !AiModelConfigService.Levels.Contains(lvl)) errors.Add("Nivel de gândire invalid.");
+            if (timeoutSeconds is not null and (< 60 or > 900)) errors.Add("Timpul maxim trebuie să fie între 60 și 900 de secunde.");
+            if (errors.Count > 0)
+            {
+                TempData["ErrorMessage"] = string.Join(" ", errors);
+                return RedirectToAction(nameof(AiModels));
+            }
+            return await WriteAiAsync(ai, new AiModelSetting
+            {
+                MainModel = N(mainModel), FallbackModel = N(fallbackModel), SecondaryFallbackModel = N(secondaryFallbackModel),
+                BlockedModels = blocked.Length == 0 ? null : string.Join(",", blocked), ThinkingLevel = lvl == "" ? null : lvl, TimeoutSeconds = timeoutSeconds
+            }, "save");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> ResetAiModels([FromServices] AiModelConfigService ai) => WriteAiAsync(ai, null, "reset");
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RestoreAiModels([FromServices] AiModelConfigService ai, int id)
+        {
+            var h = await _db.AiModelSettingHistory.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+            if (h == null) return RedirectToAction(nameof(AiModels));
+            if (h.MainModel == null && h.FallbackModel == null && h.SecondaryFallbackModel == null && h.BlockedModels == null
+                && h.ThinkingLevel == null && h.TimeoutSeconds == null)
+                return await WriteAiAsync(ai, null, "restore");
+            return await WriteAiAsync(ai, new AiModelSetting
+            {
+                MainModel = h.MainModel, FallbackModel = h.FallbackModel, SecondaryFallbackModel = h.SecondaryFallbackModel,
+                BlockedModels = h.BlockedModels, ThinkingLevel = h.ThinkingLevel, TimeoutSeconds = h.TimeoutSeconds
+            }, "restore");
+        }
+
         // Referral program overview: who invited whom, what they bought, bonus earned.
         [HttpGet]
         public async Task<IActionResult> Referrals([FromServices] ReferralService referrals)

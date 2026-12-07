@@ -1208,3 +1208,10 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 ## 2026-12-07 — Linkul de invitație păstrează limba
 - ReferralController.LinkFor adaugă ?l=<limba UI curentă a celui care invită> (dacă e una din cele 7). /r/{code}?l=xx setează cookie-ul de cultură (1 an) și redirecționează la /r/{code} → toată pagina se afișează în limba linkului. Linkurile vechi fără ?l= funcționează ca înainte (limba vizitatorului).
 - 2026-12-07: Landing meniu sus + subsol: link „Promovează și câștigă” + pastila NOU (deschide _ReferralLandingModal).
+
+## 2026-12-07 — Admin → Modele AI (schimbare/blocare Gemini fără publicare)
+- Tabele noi: AiModelSettings (1 rând, Id=1: MainModel, FallbackModel, SecondaryFallbackModel, BlockedModels, ThinkingLevel, TimeoutSeconds) + AiModelSettingHistory (variante anterioare, „Revino”). Migrare 20261207…_AddAiModelSettings; scriptul Azure combinat regenerat (4 migrări).
+- Services/AiModelConfigService.cs (singleton): suprascrie la runtime instanța IOptions<GeminiSettings>.Value (toate serviciile citesc _settings.Model etc. la fiecare apel); implicite = secțiunea Gemini din config. Blocat ⇒ nu se folosește (principal blocat → model din cod; rezervă blocată → fără). ThinkingLevel → ThinkingBudget (minimal 0, low 1024, medium 4096, high 16384; null = -1 = ca înainte). 2.5 Pro cu budget 0 → 128 (evită 400).
+- TestAsync: buletin sintetic anonim cu 5 valori cunoscute → ok dacă ≥4/5; timp, tokeni, cost, modelVersion. Salvarea unui model NOU cere test reușit în ultimele 60 min (Session).
+- AiModelSyncService: sincronizare 30 s între servere + alerte e-mail la AdminSettings.Emails (15 min; >20% erori/oră cu ≥5 apeluri; redirecționare detectată prin modelVersion în PostAsync → AiModelWatch), max 1 alertă / 6 h / tip / server.
+- Promptul NU e editabil (utilizatorul are o idee pentru mai târziu). Teste: /app/llmtest/aitest 12/12.

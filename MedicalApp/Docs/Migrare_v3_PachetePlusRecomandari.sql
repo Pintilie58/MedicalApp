@@ -144,6 +144,62 @@ BEGIN
     VALUES (N'20261206143519_AddReferralReminder', N'9.0.0');
 END;
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261207211638_AddAiModelSettings'
+)
+BEGIN
+    CREATE TABLE [AiModelSettingHistory] (
+        [Id] int NOT NULL IDENTITY,
+        [ChangedAt] datetime2 NOT NULL,
+        [ChangedBy] nvarchar(200) NULL,
+        [Action] nvarchar(40) NOT NULL,
+        [MainModel] nvarchar(80) NULL,
+        [FallbackModel] nvarchar(80) NULL,
+        [SecondaryFallbackModel] nvarchar(80) NULL,
+        [BlockedModels] nvarchar(1000) NULL,
+        [ThinkingLevel] nvarchar(10) NULL,
+        [TimeoutSeconds] int NULL,
+        CONSTRAINT [PK_AiModelSettingHistory] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261207211638_AddAiModelSettings'
+)
+BEGIN
+    CREATE TABLE [AiModelSettings] (
+        [Id] int NOT NULL,
+        [MainModel] nvarchar(80) NULL,
+        [FallbackModel] nvarchar(80) NULL,
+        [SecondaryFallbackModel] nvarchar(80) NULL,
+        [BlockedModels] nvarchar(1000) NULL,
+        [ThinkingLevel] nvarchar(10) NULL,
+        [TimeoutSeconds] int NULL,
+        [UpdatedAt] datetime2 NOT NULL,
+        [UpdatedBy] nvarchar(200) NULL,
+        CONSTRAINT [PK_AiModelSettings] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261207211638_AddAiModelSettings'
+)
+BEGIN
+    CREATE INDEX [IX_AiModelSettingHistory_ChangedAt] ON [AiModelSettingHistory] ([ChangedAt]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261207211638_AddAiModelSettings'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261207211638_AddAiModelSettings', N'9.0.0');
+END;
+
 COMMIT;
 GO
 

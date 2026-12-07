@@ -1,0 +1,171 @@
+@using MedicalApp.Services
+@{
+    ViewData["Title"] = "Modele AI";
+    var row = ViewBag.Row as MedicalApp.Models.AiModelSetting;
+    var eff = (AiEffective)ViewBag.Effective;
+    var def = (GeminiSettings)ViewBag.Defaults;
+    var history = (List<MedicalApp.Models.AiModelSettingHistory>)ViewBag.History;
+    var stats = (List<Tuple<string, int, int>>)ViewBag.Stats;
+    var sugg = (List<string>)ViewBag.Suggestions;
+    var redirects = (IReadOnlyCollection<AiModelWatch.Mismatch>)ViewBag.Redirects;
+    string V(string? x) => string.IsNullOrWhiteSpace(x) ? "—" : x;
+    string Lvl(string? x) => x ?? "implicit";
+    var ro = System.Globalization.CultureInfo.GetCultureInfo("ro-RO");
+}
+<div class="container py-4" data-testid="admin-ai-models-page">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="mb-0">&#129302; Modele AI (Gemini)</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm" data-testid="ai-back-admin">&larr; Înapoi la Admin</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string ok) { <div class="alert alert-success" data-testid="ai-success">@ok</div> }
+    @if (TempData["ErrorMessage"] is string err) { <div class="alert alert-danger" data-testid="ai-error">@err</div> }
+
+    @if (redirects.Count > 0)
+    {
+        <div class="alert alert-warning" data-testid="ai-redirect-warning">
+            &#9888; <b>Google a răspuns cu alt model decât cel cerut:</b>
+            @foreach (var m in redirects) { <div>@m.Requested &rarr; <b>@m.Served</b> (@m.At.ToLocalTime().ToString("dd.MM HH:mm"))</div> }
+        </div>
+    }
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header fw-semibold">Se folosesc acum</div>
+        <div class="card-body small">
+            <div class="row g-2">
+                <div class="col-md-4">Principal: <b data-testid="ai-eff-main">@eff.Main</b></div>
+                <div class="col-md-4">Rezerva 1: <b data-testid="ai-eff-fb">@V(eff.Fallback)</b></div>
+                <div class="col-md-4">Rezerva 2: <b data-testid="ai-eff-fb2">@V(eff.Secondary)</b></div>
+                <div class="col-md-4">Gândire: <b>@Lvl(eff.ThinkingLevel)</b></div>
+                <div class="col-md-4">Timp maxim: <b>@eff.TimeoutSeconds s</b></div>
+                <div class="col-md-4">Blocate: <b>@(eff.Blocked.Length == 0 ? "—" : string.Join(", ", eff.Blocked))</b></div>
+            </div>
+            <div class="text-muted mt-2">Setările din cod (implicite): @def.Model / @V(def.FallbackModel) / @V(def.SecondaryFallbackModel) · @def.TimeoutSeconds s.
+                @(row == null ? "Acum se folosesc valorile din cod." : $"Ultima modificare: {row.UpdatedAt.ToLocalTime():dd.MM.yyyy HH:mm} de {row.UpdatedBy}.")</div>
+        </div>
+    </div>
+
+    <form asp-action="SaveAiModels" method="post" class="card mb-4 shadow-sm" id="aiForm" data-testid="ai-form">
+        @Html.AntiForgeryToken()
+        <div class="card-header fw-semibold">Modifică</div>
+        <div class="card-body">
+            <datalist id="aiModelList">@foreach (var m in sugg) { <option value="@m"></option> }</datalist>
+            @foreach (var (name, label, val, tid) in new[] {
+                ("mainModel", "Model principal", eff.Main, "main"),
+                ("fallbackModel", "Rezerva 1 (gol = fără)", eff.Fallback, "fb"),
+                ("secondaryFallbackModel", "Rezerva 2 (gol = fără)", eff.Secondary, "fb2") })
+            {
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">@label</label>
+                    <div class="input-group">
+                        <input name="@name" value="@val" list="aiModelList" class="form-control font-monospace" maxlength="80" data-ai-model data-testid="ai-input-@tid" />
+                        <button type="button" class="btn btn-outline-primary" data-ai-test data-testid="ai-test-@tid">Testează</button>
+                    </div>
+                    <div class="small mt-1" data-ai-result data-testid="ai-result-@tid"></div>
+                </div>
+            }
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Modele blocate (separate prin virgulă)</label>
+                <input name="blockedModels" value="@string.Join(", ", eff.Blocked)" class="form-control font-monospace" maxlength="1000" placeholder="ex: gemini-2.5-flash" data-testid="ai-input-blocked" />
+                <div class="form-text">Un model blocat nu poate fi ales și nu se folosește nici ca rezervă.</div>
+            </div>
+
+            <details class="mb-3" data-testid="ai-advanced">
+                <summary class="fw-semibold">Avansat</summary>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label">Nivel de gândire (doar modele 3.x)</label>
+                        <select name="thinkingLevel" class="form-select" data-testid="ai-input-thinking">
+                            <option value="" selected="@(eff.ThinkingLevel == null)">implicit (nu se trimite — ca acum)</option>
+                            @foreach (var l in AiModelConfigService.Levels) { <option value="@l" selected="@(eff.ThinkingLevel == l)">@l</option> }
+                        </select>
+                        <div class="form-text">Mai mult = mai precis, dar mai lent și mai scump.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Timp maxim de așteptare (secunde, 60–900; gol = din cod: @def.TimeoutSeconds)</label>
+                        <input type="number" min="60" max="900" name="timeoutSeconds" value="@row?.TimeoutSeconds" class="form-control" data-testid="ai-input-timeout" />
+                    </div>
+                </div>
+            </details>
+
+            <div class="alert alert-info small py-2">Un model nou (principal sau rezervă) trebuie <b>testat cu succes</b> înainte de salvare. Testul folosește un buletin anonim, fără date reale.</div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-success fw-semibold" data-testid="ai-save" onclick="return confirm('Salvezi noile setări AI? Se aplică imediat pentru toate interpretările.');">Salvează</button>
+            </div>
+        </div>
+    </form>
+    <form asp-action="ResetAiModels" method="post" class="mb-4" onsubmit="return confirm('Revii la setările din cod?');">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-danger btn-sm" data-testid="ai-reset">Revino la setările din cod</button>
+    </form>
+
+    <h5>Variante anterioare</h5>
+    @if (history.Count == 0) { <p class="text-muted small" data-testid="ai-history-empty">Nicio modificare până acum.</p> }
+    else
+    {
+        <div class="table-responsive mb-4">
+            <table class="table table-sm table-striped align-middle small" data-testid="ai-history-table">
+                <thead><tr><th>Înlocuită la</th><th>De</th><th>Acțiune</th><th>Principal</th><th>Rezerva 1</th><th>Rezerva 2</th><th>Gândire</th><th>Timp</th><th>Blocate</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var h in history)
+                    {
+                        var isDefault = h.MainModel == null && h.FallbackModel == null && h.SecondaryFallbackModel == null;
+                        <tr>
+                            <td>@h.ChangedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm", ro)</td>
+                            <td>@h.ChangedBy</td>
+                            <td>@h.Action</td>
+                            <td class="font-monospace">@(isDefault ? "din cod" : V(h.MainModel))</td>
+                            <td class="font-monospace">@(h.FallbackModel == null ? (isDefault ? "din cod" : "—") : V(h.FallbackModel))</td>
+                            <td class="font-monospace">@(h.SecondaryFallbackModel == null ? (isDefault ? "din cod" : "—") : V(h.SecondaryFallbackModel))</td>
+                            <td>@Lvl(h.ThinkingLevel)</td>
+                            <td>@(h.TimeoutSeconds?.ToString() ?? "—")</td>
+                            <td class="font-monospace">@V(h.BlockedModels)</td>
+                            <td>
+                                <form asp-action="RestoreAiModels" method="post" onsubmit="return confirm('Revii la această variantă?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@h.Id" />
+                                    <button class="btn btn-outline-secondary btn-sm" data-testid="ai-restore-@h.Id">Revino</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h5>Ultimele 7 zile, pe model</h5>
+    <table class="table table-sm small w-auto" data-testid="ai-stats-table">
+        <thead><tr><th>Model</th><th>Apeluri</th><th>Erori</th></tr></thead>
+        <tbody>
+            @foreach (var s in stats.OrderByDescending(x => x.Item2))
+            {
+                <tr><td class="font-monospace">@s.Item1</td><td>@s.Item2</td><td class="@(s.Item2 > 0 && s.Item3 * 100 / s.Item2 > 20 ? "text-danger fw-bold" : "")">@s.Item3 (@(s.Item2 == 0 ? 0 : s.Item3 * 100 / s.Item2)%)</td></tr>
+            }
+        </tbody>
+    </table>
+    <p class="text-muted small">Primești automat un e-mail dacă un model are peste 20% erori într-o oră sau dacă Google răspunde cu alt model decât cel cerut.</p>
+</div>
+<script>
+document.querySelectorAll('[data-ai-test]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var wrap = btn.closest('.mb-3'), inp = wrap.querySelector('[data-ai-model]'), out = wrap.querySelector('[data-ai-result]');
+        var model = inp.value.trim();
+        if (!model) { out.textContent = 'Scrie mai întâi numele modelului.'; return; }
+        var tok = document.querySelector('#aiForm input[name="__RequestVerificationToken"]').value;
+        btn.disabled = true; out.className = 'small mt-1 text-muted'; out.textContent = 'Se testează ' + model + '…';
+        fetch('@Url.Action("TestAiModel")', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': tok },
+            body: 'model=' + encodeURIComponent(model) + '&__RequestVerificationToken=' + encodeURIComponent(tok) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                var t = (d.ok ? '✅ Funcționează' : '❌ Nu a trecut testul') + ' · valori corecte ' + d.correct + '/' + d.total +
+                    ' · ' + (d.ms / 1000).toFixed(1) + ' s · ' + d.inTokens + '+' + d.outTokens + ' tokeni · ~$' + Number(d.costUsd).toFixed(5);
+                if (d.servedModel) t += ' · răspuns de: ' + d.servedModel;
+                if (d.error) t += ' · ' + d.error;
+                out.className = 'small mt-1 fw-semibold ' + (d.ok ? 'text-success' : 'text-danger'); out.textContent = t;
+            })
+            .catch(function () { out.className = 'small mt-1 text-danger'; out.textContent = 'Eroare la test. Încearcă din nou.'; })
+            .then(function () { btn.disabled = false; });
+    });
+});
+</script>

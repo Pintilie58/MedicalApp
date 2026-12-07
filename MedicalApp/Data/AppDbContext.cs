@@ -15,6 +15,8 @@ namespace MedicalApp.Data
         public DbSet<PromotionSetting> PromotionSettings { get; set; } = null!;
         public DbSet<CreditPackageSetting> CreditPackageSettings { get; set; } = null!;
         public DbSet<ReferralReward> ReferralRewards { get; set; } = null!;
+        public DbSet<AiModelSetting> AiModelSettings { get; set; } = null!;
+        public DbSet<AiModelSettingHistory> AiModelSettingHistory { get; set; } = null!;
         public DbSet<Profile> Profiles { get; set; } = null!;
         public DbSet<LoincEntry> LoincDictionary { get; set; } = null!;
         public DbSet<LoincMatchCacheEntry> LoincMatchCache { get; set; } = null!;
@@ -64,6 +66,19 @@ namespace MedicalApp.Data
                 entity.Property(u => u.ReferralReminderSentAt).HasColumnType("datetime2");
                 entity.HasIndex(u => u.ReferralCode).IsUnique().HasFilter("[ReferralCode] IS NOT NULL");
                 entity.HasIndex(u => u.ReferredByEmail);
+            });
+
+            modelBuilder.Entity<AiModelSetting>(entity =>
+            {
+                entity.ToTable("AiModelSettings");
+                entity.Property(x => x.Id).ValueGeneratedNever();
+                entity.Property(x => x.UpdatedAt).HasColumnType("datetime2");
+            });
+            modelBuilder.Entity<AiModelSettingHistory>(entity =>
+            {
+                entity.ToTable("AiModelSettingHistory");
+                entity.HasIndex(x => x.ChangedAt);
+                entity.Property(x => x.ChangedAt).HasColumnType("datetime2");
             });
 
             modelBuilder.Entity<ReferralReward>(entity =>

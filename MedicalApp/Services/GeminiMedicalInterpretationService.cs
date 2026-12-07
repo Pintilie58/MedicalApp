@@ -487,6 +487,9 @@ namespace MedicalApp.Services
             int budget = thinkingBudget;
             if (!isGemini3 && !string.IsNullOrWhiteSpace(thinkingLevel))
                 budget = MapLevelToBudget(thinkingLevel!, modelName);
+            // 2.5 Pro cannot disable thinking (budget 0 ⇒ HTTP 400); use its minimum instead.
+            if (!isGemini3 && budget == 0 && modelName.Contains("pro", StringComparison.OrdinalIgnoreCase))
+                budget = 128;
 
             if (budget >= 0)
             {
