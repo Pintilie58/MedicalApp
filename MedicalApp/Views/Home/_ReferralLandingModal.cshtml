@@ -1,0 +1,64 @@
+@* Landing: "NOU!! Promovează și câștigă!" explainer (same shell as the biological-age modal). *@
+@{
+    var tryUrl = ViewData["TryUrl"] as string ?? "/Home/Auth?tab=register";
+    var fp = ReferralService.FriendDiscountPercent;
+    var bp = ReferralService.BonusPercent;
+}
+<div class="bio-modal" id="refLandModal" role="dialog" aria-modal="true" aria-labelledby="refLandTitle" hidden data-testid="landing-referral-modal">
+    <div class="bio-modal-backdrop" data-refl-close></div>
+    <div class="bio-modal-panel">
+        <button type="button" class="bio-modal-x" data-refl-close aria-label="@Loc.T("DeckCloseLabel")" data-testid="landing-referral-close">&times;</button>
+        <div class="bio-modal-head">&#127873; @Loc.T("RefNavButton")</div>
+        <div class="bio-modal-body">
+            <h2 id="refLandTitle">@Loc.T("RefModalTitle")</h2>
+            <p class="bio-lead">@Loc.T("RefModalLead")</p>
+
+            <div class="refl-sides">
+                <div class="refl-side">
+                    <span>@Loc.T("RefSideFriend")</span>
+                    <strong>&minus;@fp%</strong>
+                    <small>@Loc.T("RefSideFriendText")</small>
+                </div>
+                <div class="refl-side refl-side-you">
+                    <span>@Loc.T("RefSideYou")</span>
+                    <strong>+@bp%</strong>
+                    <b>@Loc.T("RefSideYouBonus")</b>
+                    <small>@Loc.T("RefSideYouText")</small>
+                </div>
+            </div>
+
+            <h3>@Loc.T("RefHowTitle")</h3>
+            <ol class="refl-steps">
+                <li>@Loc.T("RefStep1")</li>
+                <li>@Loc.T("RefStep2")</li>
+                <li>@string.Format(Loc.T("RefStep3"), fp)</li>
+                <li>@Loc.T("RefStep4")</li>
+                <li class="refl-star">@string.Format(Loc.T("RefStep5"), ReferralService.FinancialBonusFriends)</li>
+            </ol>
+            <p class="refl-where">&#128279; @Loc.T("RefLandWhere")</p>
+
+            <ul class="refl-rules">
+                <li>@string.Format(Loc.T("RefRule1"), ReferralService.BonusMin, ReferralService.BonusMax)</li>
+                <li>@Loc.T("RefRule2")</li>
+                <li>@Loc.T("RefRule3")</li>
+                <li>@Loc.T("RefRule4")</li>
+                <li><a asp-controller="Home" asp-action="Terms" asp-fragment="recomandari" data-testid="landing-referral-rules">@Loc.T("RefRulesLink")</a></li>
+            </ul>
+
+            <div class="text-center mt-3">
+                <a href="@tryUrl" class="land-btn land-btn-accent land-btn-lg" data-testid="landing-referral-cta">@Loc.T("RefLandCta") &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var m = document.getElementById('refLandModal');
+    if (!m) return;
+    function open(e) { if (e) e.preventDefault(); m.hidden = false; requestAnimationFrame(function () { m.classList.add('is-open'); }); document.body.style.overflow = 'hidden'; }
+    function close() { m.classList.remove('is-open'); document.body.style.overflow = ''; setTimeout(function () { m.hidden = true; }, 220); }
+    document.querySelectorAll('[data-refl-open]').forEach(function (b) { b.addEventListener('click', open); });
+    m.querySelectorAll('[data-refl-close]').forEach(function (b) { b.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
+})();
+</script>

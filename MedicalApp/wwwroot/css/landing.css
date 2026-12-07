@@ -1672,3 +1672,22 @@ body.landing-body .land-footer p { color: rgba(255, 255, 255, 0.85); }
 .land-new-pill { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: #2E7D4F; color: #fff;
   font-size: .68rem; font-weight: 800; font-style: italic; transform: rotate(-4deg); vertical-align: 2px; animation: bioPulse 2.4s ease-in-out infinite; }
 .land-nav-bio, .land-foot-bio { font-weight: 700; }
+/* ===== Dec 2026: referral sticker + modal, "free forever" band ===== */
+.land-stickers { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.land-ref-sticker { background: linear-gradient(135deg, #C25436, #E8A33D); transform: rotate(2deg); box-shadow: 0 6px 18px rgba(194,84,54,.35); animation-delay: 1.2s; }
+.land-ref-sticker:hover { transform: rotate(0deg) scale(1.05); }
+.refl-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 6px; }
+.refl-side { border: 2px solid #2E7D4F; border-radius: 14px; padding: 12px 14px; text-align: center; background: #F2F8F4; display: flex; flex-direction: column; gap: 2px; }
+.refl-side span { font-weight: 700; color: #2E4A37; }
+.refl-side strong { font-size: 2.4rem; font-weight: 900; color: #2E7D4F; line-height: 1.1; }
+.refl-side-you { border-color: #C25436; background: #FFF4EC; }
+.refl-side-you strong, .refl-side-you b { color: #C25436; }
+.refl-side small { color: #455A4C; }
+.refl-steps li { margin-bottom: 6px; }
+.refl-steps li.refl-star { font-weight: 700; color: #8a5a00; }
+.refl-where { background: #FFF6DD; border: 1px solid #F1D48A; border-radius: 10px; padding: 8px 12px; font-size: .95rem; }
+.refl-rules { font-size: .85rem; color: #5b6b60; padding-left: 18px; }
+@media (max-width: 560px) { .refl-sides { grid-template-columns: 1fr; } }
+.land-free-band { background: linear-gradient(90deg, #2E7D4F, #3fa56a); color: #fff; padding: 14px 0; text-align: center; font-weight: 800; font-size: 1.15rem; letter-spacing: .2px; }
+.land-free-band .land-container { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.land-free-band i { color: #FFD56B; font-size: 1.4rem; animation: bioPulse 2.4s ease-in-out infinite; border-radius: 50%; }

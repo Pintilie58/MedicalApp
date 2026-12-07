@@ -1427,6 +1427,10 @@ namespace MedicalApp.Services
                 ["RefWelcomeLater"] = "Later",
                 ["RefDashBanner"] = "Gift from your friend: you still have {0}% off your first credit package.",
                 ["HistoryAdvancedFree"] = "Advanced features — Medical file, Evolution chart, Compare selected — are free and DO NOT USE CREDITS!",
+                ["RefLandBadge"] = "NEW!! Promote & earn!",
+                ["RefLandWhere"] = "Your personal link and code appear in the app after you create your account: the “Promote & earn” button, under your e-mail address.",
+                ["RefLandCta"] = "Create your account and get your link",
+                ["LandFreeBand"] = "Medical file, Evolution chart and Comparisons — free forever!",
                 ["RefRulesLink"] = "Full program rules",
             },
             ["ro"] = new()
@@ -2846,6 +2850,10 @@ namespace MedicalApp.Services
                 ["RefWelcomeLater"] = "Mai târziu",
                 ["RefDashBanner"] = "Cadou de la prietenul tău: ai încă {0}% reducere la primul pachet de credite.",
                 ["HistoryAdvancedFree"] = "Funcțiile avansate, Dosar medical, Evoluție grafică, Compară selectate sunt gratuite, NU CONSUMĂ CREDITE!",
+                ["RefLandBadge"] = "NOU!! Promovează și câștigă!",
+                ["RefLandWhere"] = "Linkul și codul tău personal apar în aplicație, după ce îți creezi contul: butonul „Promovează și câștigă”, sub adresa ta de e-mail.",
+                ["RefLandCta"] = "Creează-ți contul și primește linkul tău",
+                ["LandFreeBand"] = "Dosar medical, Evoluție grafică și Comparații — gratuite pentru totdeauna!",
                 ["RefRulesLink"] = "Regulamentul complet",
             },
             ["fr"] = new()
@@ -4242,6 +4250,10 @@ namespace MedicalApp.Services
                 ["RefWelcomeLater"] = "Plus tard",
                 ["RefDashBanner"] = "Cadeau de votre ami : vous avez encore {0}% de réduction sur votre premier pack de crédits.",
                 ["HistoryAdvancedFree"] = "Les fonctions avancées — Dossier médical, Graphique d'évolution, Comparer la sélection — sont gratuites et NE CONSOMMENT PAS DE CRÉDITS !",
+                ["RefLandBadge"] = "NOUVEAU !! Recommandez et gagnez !",
+                ["RefLandWhere"] = "Votre lien et votre code personnels apparaissent dans l'application après la création de votre compte : bouton « Recommandez et gagnez », sous votre adresse e-mail.",
+                ["RefLandCta"] = "Créez votre compte et recevez votre lien",
+                ["LandFreeBand"] = "Dossier médical, Graphique d'évolution et Comparaisons — gratuits pour toujours !",
                 ["RefRulesLink"] = "Règlement complet",
             },
             ["es"] = new()
@@ -5638,6 +5650,10 @@ namespace MedicalApp.Services
                 ["RefWelcomeLater"] = "Más tarde",
                 ["RefDashBanner"] = "Regalo de tu amigo: todavía tienes un {0}% de descuento en tu primer paquete de créditos.",
                 ["HistoryAdvancedFree"] = "Las funciones avanzadas — Expediente médico, Gráfico de evolución, Comparar seleccionadas — son gratuitas y ¡NO CONSUMEN CRÉDITOS!",
+                ["RefLandBadge"] = "¡¡NUEVO!! ¡Recomienda y gana!",
+                ["RefLandWhere"] = "Tu enlace y tu código personales aparecen en la aplicación cuando creas tu cuenta: botón «Recomienda y gana», debajo de tu dirección de correo.",
+                ["RefLandCta"] = "Crea tu cuenta y recibe tu enlace",
+                ["LandFreeBand"] = "Expediente médico, Gráfico de evolución y Comparaciones — ¡gratis para siempre!",
                 ["RefRulesLink"] = "Reglamento completo",
             },
             ["de"] = new()
@@ -7034,6 +7050,10 @@ namespace MedicalApp.Services
                 ["RefWelcomeLater"] = "Später",
                 ["RefDashBanner"] = "Geschenk von deinem Freund: Du hast noch {0}% Rabatt auf dein erstes Credit-Paket.",
                 ["HistoryAdvancedFree"] = "Die erweiterten Funktionen — Medizinische Akte, Verlaufsdiagramm, Auswahl vergleichen — sind kostenlos und VERBRAUCHEN KEINE CREDITS!",
+                ["RefLandBadge"] = "NEU!! Empfehlen & verdienen!",
+                ["RefLandWhere"] = "Dein persönlicher Link und Code erscheinen in der App, sobald du dein Konto erstellt hast: Schaltfläche „Empfehlen & verdienen“ unter deiner E-Mail-Adresse.",
+                ["RefLandCta"] = "Konto erstellen und Link erhalten",
+                ["LandFreeBand"] = "Medizinische Akte, Verlaufsdiagramm und Vergleiche — für immer kostenlos!",
                 ["RefRulesLink"] = "Vollständige Teilnahmebedingungen",
             },
             // ==================================================================
@@ -8381,6 +8401,10 @@ namespace MedicalApp.Services
                 ["RefWelcomeLater"] = "Più tardi",
                 ["RefDashBanner"] = "Regalo dal tuo amico: hai ancora il {0}% di sconto sul primo pacchetto di crediti.",
                 ["HistoryAdvancedFree"] = "Le funzioni avanzate — Cartella medica, Grafico di evoluzione, Confronta selezionate — sono gratuite e NON CONSUMANO CREDITI!",
+                ["RefLandBadge"] = "NOVITÀ!! Consiglia e guadagna!",
+                ["RefLandWhere"] = "Il tuo link e il tuo codice personali compaiono nell'app dopo aver creato l'account: pulsante «Consiglia e guadagna», sotto il tuo indirizzo e-mail.",
+                ["RefLandCta"] = "Crea il tuo account e ricevi il tuo link",
+                ["LandFreeBand"] = "Cartella medica, Grafico di evoluzione e Confronti — gratis per sempre!",
                 ["RefRulesLink"] = "Regolamento completo",
             },
             // ==================================================================
@@ -9727,6 +9751,10 @@ namespace MedicalApp.Services
                 ["RefWelcomeLater"] = "Mais tarde",
                 ["RefDashBanner"] = "Presente do teu amigo: ainda tens {0}% de desconto no primeiro pacote de créditos.",
                 ["HistoryAdvancedFree"] = "As funções avançadas — Processo médico, Gráfico de evolução, Comparar selecionadas — são gratuitas e NÃO CONSOMEM CRÉDITOS!",
+                ["RefLandBadge"] = "NOVO!! Recomende e ganhe!",
+                ["RefLandWhere"] = "O seu link e código pessoais aparecem na aplicação depois de criar a conta: botão «Recomende e ganhe», por baixo do seu endereço de e-mail.",
+                ["RefLandCta"] = "Crie a sua conta e receba o seu link",
+                ["LandFreeBand"] = "Processo médico, Gráfico de evolução e Comparações — grátis para sempre!",
                 ["RefRulesLink"] = "Regulamento completo",
             }
         };

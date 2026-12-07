@@ -1199,3 +1199,8 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - LabSheet: buton „← Înapoi la panou” (doar autentificat, ascuns la print).
 - ArchiveAccessService.AlwaysFree = true: Dosar medical / Evoluție grafică / Compară selectate NU mai consumă credite, pentru toți, fără limită de timp (logica veche de pachet 1 credit/3 utilizări păstrată, nefolosită; FreeArchiveUntil neschimbat în DB). History: banner nou HistoryAdvancedFree (7 limbi).
 - Înregistrare Clinică: eliminată nota „compatibil numai cu Windows” (CAM rulează în browser, fișiere prin /CAM/Files + Blob — independent de sistemul de operare).
+
+## 2026-12-07 — Landing: „NOU!! Promovează și câștigă!” + bandă „gratuite pentru totdeauna”
+- Landing.cshtml: al doilea sticker (portocaliu, înclinat invers, puls decalat) lângă „NOU!! Vârsta biologică!” → deschide Views/Home/_ReferralLandingModal.cshtml (aceeași carcasă .bio-modal): −25% / +25% credite bonus, 5 pași, unde găsești linkul, reguli + link Termeni, CTA „Creează-ți contul și primește linkul tău”.
+- Bandă verde sub hero: „Dosar medical, Evoluție grafică și Comparații — gratuite pentru totdeauna!” (LandFreeBand).
+- Texte noi RefLandBadge/RefLandWhere/RefLandCta/LandFreeBand în 7 limbi; CSS în landing.css (secțiunea „Dec 2026”).

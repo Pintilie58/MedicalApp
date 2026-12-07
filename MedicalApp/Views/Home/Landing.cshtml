@@ -133,9 +133,14 @@
                     <span class="land-eyebrow">@Loc.T("HeroEyebrow")</span>
                     <span class="land-eyebrow land-eyebrow-coral">@Loc.T("HeroEyebrow2")</span>
                 </div>
-                <button type="button" class="land-bio-sticker" data-bio-open data-testid="landing-bioage-badge">
-                    &#10024; @MedicalApp.Services.PhenoAgeTexts.T("lpBadge", current)
-                </button>
+                <div class="land-stickers">
+                    <button type="button" class="land-bio-sticker" data-bio-open data-testid="landing-bioage-badge">
+                        &#10024; @MedicalApp.Services.PhenoAgeTexts.T("lpBadge", current)
+                    </button>
+                    <button type="button" class="land-bio-sticker land-ref-sticker" data-refl-open data-testid="landing-referral-badge">
+                        &#127873; @Loc.T("RefLandBadge")
+                    </button>
+                </div>
                 <h1>@Loc.T("HeroTitle")</h1>
                 <div class="land-audience-line" data-testid="hero-audience-line">
                     <i class="fa-solid fa-user-group land-audience-icon" aria-hidden="true"></i>
@@ -303,6 +308,13 @@
         </div>
     </div>
 </section>
+
+<div class="land-free-band" data-testid="landing-free-band">
+    <div class="land-container">
+        <i class="fa-solid fa-gift" aria-hidden="true"></i>
+        <span>@Loc.T("LandFreeBand")</span>
+    </div>
+</div>
 
 @* ===== Zoom modal (one global, populated on click) ===== *@
 <div class="land-deck-modal" id="landDeckModal" data-testid="land-deck-modal" hidden>
@@ -977,5 +989,6 @@
 </script>
 
 <partial name="_BioAgeLandingModal" view-data='new ViewDataDictionary(ViewData) { ["TryUrl"] = AuthUrlFree("register") }' />
+<partial name="_ReferralLandingModal" view-data='new ViewDataDictionary(ViewData) { ["TryUrl"] = AuthUrlFree("register") }' />
 </body>
 </html>
