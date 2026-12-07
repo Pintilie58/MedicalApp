@@ -1426,6 +1426,7 @@ namespace MedicalApp.Services
                 ["RefWelcomeCta"] = "Choose a package",
                 ["RefWelcomeLater"] = "Later",
                 ["RefDashBanner"] = "Gift from your friend: you still have {0}% off your first credit package.",
+                ["HistoryAdvancedFree"] = "Advanced features — Medical file, Evolution chart, Compare selected — are free and DO NOT USE CREDITS!",
                 ["RefRulesLink"] = "Full program rules",
             },
             ["ro"] = new()
@@ -2844,6 +2845,7 @@ namespace MedicalApp.Services
                 ["RefWelcomeCta"] = "Alege pachetul",
                 ["RefWelcomeLater"] = "Mai târziu",
                 ["RefDashBanner"] = "Cadou de la prietenul tău: ai încă {0}% reducere la primul pachet de credite.",
+                ["HistoryAdvancedFree"] = "Funcțiile avansate, Dosar medical, Evoluție grafică, Compară selectate sunt gratuite, NU CONSUMĂ CREDITE!",
                 ["RefRulesLink"] = "Regulamentul complet",
             },
             ["fr"] = new()
@@ -4239,6 +4241,7 @@ namespace MedicalApp.Services
                 ["RefWelcomeCta"] = "Choisir un pack",
                 ["RefWelcomeLater"] = "Plus tard",
                 ["RefDashBanner"] = "Cadeau de votre ami : vous avez encore {0}% de réduction sur votre premier pack de crédits.",
+                ["HistoryAdvancedFree"] = "Les fonctions avancées — Dossier médical, Graphique d'évolution, Comparer la sélection — sont gratuites et NE CONSOMMENT PAS DE CRÉDITS !",
                 ["RefRulesLink"] = "Règlement complet",
             },
             ["es"] = new()
@@ -5634,6 +5637,7 @@ namespace MedicalApp.Services
                 ["RefWelcomeCta"] = "Elegir paquete",
                 ["RefWelcomeLater"] = "Más tarde",
                 ["RefDashBanner"] = "Regalo de tu amigo: todavía tienes un {0}% de descuento en tu primer paquete de créditos.",
+                ["HistoryAdvancedFree"] = "Las funciones avanzadas — Expediente médico, Gráfico de evolución, Comparar seleccionadas — son gratuitas y ¡NO CONSUMEN CRÉDITOS!",
                 ["RefRulesLink"] = "Reglamento completo",
             },
             ["de"] = new()
@@ -7029,6 +7033,7 @@ namespace MedicalApp.Services
                 ["RefWelcomeCta"] = "Paket wählen",
                 ["RefWelcomeLater"] = "Später",
                 ["RefDashBanner"] = "Geschenk von deinem Freund: Du hast noch {0}% Rabatt auf dein erstes Credit-Paket.",
+                ["HistoryAdvancedFree"] = "Die erweiterten Funktionen — Medizinische Akte, Verlaufsdiagramm, Auswahl vergleichen — sind kostenlos und VERBRAUCHEN KEINE CREDITS!",
                 ["RefRulesLink"] = "Vollständige Teilnahmebedingungen",
             },
             // ==================================================================
@@ -8375,6 +8380,7 @@ namespace MedicalApp.Services
                 ["RefWelcomeCta"] = "Scegli il pacchetto",
                 ["RefWelcomeLater"] = "Più tardi",
                 ["RefDashBanner"] = "Regalo dal tuo amico: hai ancora il {0}% di sconto sul primo pacchetto di crediti.",
+                ["HistoryAdvancedFree"] = "Le funzioni avanzate — Cartella medica, Grafico di evoluzione, Confronta selezionate — sono gratuite e NON CONSUMANO CREDITI!",
                 ["RefRulesLink"] = "Regolamento completo",
             },
             // ==================================================================
@@ -9720,6 +9726,7 @@ namespace MedicalApp.Services
                 ["RefWelcomeCta"] = "Escolher pacote",
                 ["RefWelcomeLater"] = "Mais tarde",
                 ["RefDashBanner"] = "Presente do teu amigo: ainda tens {0}% de desconto no primeiro pacote de créditos.",
+                ["HistoryAdvancedFree"] = "As funções avançadas — Processo médico, Gráfico de evolução, Comparar selecionadas — são gratuitas e NÃO CONSOMEM CRÉDITOS!",
                 ["RefRulesLink"] = "Regulamento completo",
             }
         };

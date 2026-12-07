@@ -1,4 +1,4 @@
-@model MedicalApp.Models.ProfileHistoryViewModel
+﻿@model MedicalApp.Models.ProfileHistoryViewModel
 @{
     ViewData["Title"] = string.Format(Loc.T("HistoryPageTitleFmt"), Model.ProfileName);
     var successMessage = TempData["SuccessMessage"] as string;
@@ -70,29 +70,9 @@
             @* Premium info banner — the "until {date}" / "{count}" placeholders are
                wrapped in <strong> at render time via Html.Raw + string.Format, so the
                translation string only carries the {0} marker (no HTML in Loc.cs). *@
-            @if (Model.IsInFreePeriod)
-            {
-                <div class="alert alert-success py-2 small" data-testid="premium-free-period-banner">
-                    &#127873;
-                    @Html.Raw(string.Format(
-                        System.Net.WebUtility.HtmlEncode(Loc.T("HistoryPremiumFreeFmt")),
-                        $"<strong>{System.Net.WebUtility.HtmlEncode(Model.FreeUntil.ToLocalTime().ToString("dd MMM yyyy"))}</strong>"))
-                </div>
-            }
-            else
-            {
-                <div class="alert alert-info py-2 small" data-testid="premium-paid-period-banner">
-                    &#128176;
-                    @{
-                        var paidFmtKey = Model.FreeUsesLeftInBundle == 1
-                            ? "HistoryPremiumPaidFmtSingular"
-                            : "HistoryPremiumPaidFmtPlural";
-                    }
-                    @Html.Raw(string.Format(
-                        System.Net.WebUtility.HtmlEncode(Loc.T(paidFmtKey)),
-                        $"<strong>{Model.FreeUsesLeftInBundle}</strong>"))
-                </div>
-            }
+            <div class="alert alert-success py-2 small fw-semibold" data-testid="premium-free-banner">
+                &#127873; @Loc.T("HistoryAdvancedFree")
+            </div>
 
             @if (!string.IsNullOrEmpty(successMessage))
             {

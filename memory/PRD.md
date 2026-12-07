@@ -1193,3 +1193,9 @@ Dashboard cabinet, /Profiles, la 980/768/390, cu date reale.
 - Interpretarea principală: neschimbată (ThinkingBudget -1 ⇒ nu se trimite thinkingConfig ⇒ implicit „minimal” la 3.5, identic cu ce rulează live din 1 dec). temperature ignorată de 3.5.
 - Prețuri FlashLite: 0,30 / 2,50 USD per 1M (appsettings + GeminiPricing).
 - De verificat în Azure: să nu existe variabila de mediu Gemini__Model care suprascrie setarea.
+
+## 2026-12-07 — Corecții UI + funcții avansate gratuite
+- Profiles/Index: eliminat `</div>` în plus care făcea Razor să afișeze „}” lângă „Adaugă profil nou” (verificat în codul generat Razor).
+- LabSheet: buton „← Înapoi la panou” (doar autentificat, ascuns la print).
+- ArchiveAccessService.AlwaysFree = true: Dosar medical / Evoluție grafică / Compară selectate NU mai consumă credite, pentru toți, fără limită de timp (logica veche de pachet 1 credit/3 utilizări păstrată, nefolosită; FreeArchiveUntil neschimbat în DB). History: banner nou HistoryAdvancedFree (7 limbi).
+- Înregistrare Clinică: eliminată nota „compatibil numai cu Windows” (CAM rulează în browser, fișiere prin /CAM/Files + Blob — independent de sistemul de operare).

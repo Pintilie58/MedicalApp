@@ -1,4 +1,4 @@
-using MedicalApp.Data;
+﻿using MedicalApp.Data;
 using MedicalApp.Models;
 
 namespace MedicalApp.Services
@@ -32,6 +32,9 @@ namespace MedicalApp.Services
         /// <summary>How many years the premium archive features stay free.</summary>
         public const int FreeYears = 3;
 
+        /// <summary>Dec 2026: Dosar medical, Evoluție grafică, Compară — always free, no credits.</summary>
+        public const bool AlwaysFree = true;
+
         /// <summary>
         /// End of the free period for someone who registered at
         /// <paramref name="registrationUtc"/>. Uses AddYears, so it lands on the
@@ -60,6 +63,9 @@ namespace MedicalApp.Services
         public CheckResult TryConsume(User user, string featureKey)
         {
             ArgumentNullException.ThrowIfNull(user);
+            // Dec 2026 (owner decision): advanced archive features are free for everyone,
+            // forever — they never consume credits. The paid-bundle logic below is kept unused.
+            if (AlwaysFree) return new CheckResult(true, false, null);
             var now = DateTime.UtcNow;
 
             // Defensive: if FreeArchiveUntil is null (legacy users) treat it as
@@ -124,6 +130,7 @@ namespace MedicalApp.Services
         /// </summary>
         public static bool IsInFreePeriod(User user, DateTime? nowUtc = null)
         {
+            if (AlwaysFree) return true;
             var now = nowUtc ?? DateTime.UtcNow;
             var freeUntil = user.FreeArchiveUntil ?? FreeUntilFrom(user.DataC);
             return now < freeUntil;
