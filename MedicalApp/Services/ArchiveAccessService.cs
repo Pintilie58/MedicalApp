@@ -33,7 +33,7 @@ namespace MedicalApp.Services
         public const int FreeYears = 3;
 
         /// <summary>Dec 2026: Dosar medical, Evoluție grafică, Compară — always free, no credits.</summary>
-        public const bool AlwaysFree = true;
+        public static readonly bool AlwaysFree = true;
 
         /// <summary>
         /// End of the free period for someone who registered at
