@@ -467,7 +467,7 @@ namespace MedicalApp.Services
         private object BuildGenerationConfig(string modelName, int thinkingBudget, string? thinkingLevel)
         {
             bool isGemini3 = modelName.StartsWith("gemini-3", StringComparison.OrdinalIgnoreCase);
-            var level = ResolveThinkingLevel(modelName, thinkingBudget, thinkingLevel);
+            var level = AiModelConfigService.SafeLevel(modelName, ResolveThinkingLevel(modelName, thinkingBudget, thinkingLevel));
 
             // Gemini 3.x understands thinkingLevel...
             if (isGemini3 && level != null)

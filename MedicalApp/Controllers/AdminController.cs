@@ -1305,12 +1305,23 @@ namespace MedicalApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> TestAiModel([FromServices] AiModelConfigService ai, string model)
+        public async Task<IActionResult> TestAiModel([FromServices] AiModelConfigService ai, string model, string? thinkingLevel)
         {
             if (string.IsNullOrWhiteSpace(model) || model.Length > 80) return BadRequest();
-            var r = await ai.TestAsync(model);
+            var r = await ai.TestAsync(model, thinkingLevel);
             if (r.Ok) HttpContext.Session.SetString(AiOkPrefix + r.Model.ToLowerInvariant(), DateTime.UtcNow.ToString("O"));
             return Json(r);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ListAiModels([FromServices] AiModelConfigService ai)
+        {
+            try { return Json(new { ok = true, models = await ai.ListGoogleModelsAsync() }); }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Listing Google models failed.");
+                return Json(new { ok = false, models = Array.Empty<string>() });
+            }
         }
 
         private bool AiTestedRecently(string model)

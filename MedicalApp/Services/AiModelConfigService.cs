@@ -42,6 +42,23 @@ namespace MedicalApp.Services
     {
         public static readonly string[] Levels = { "minimal", "low", "medium", "high" };
 
+        // Pro models reject "minimal"; "low" is the lowest level they accept.
+        public static string? SafeLevel(string model, string? level) =>
+            level == "minimal" && model.Contains("pro", StringComparison.OrdinalIgnoreCase) ? "low" : level;
+
+        public async Task<List<string>> ListGoogleModelsAsync(CancellationToken ct = default)
+        {
+            var url = $"{_live.BaseUrl.TrimEnd('/')}/models?pageSize=1000&key={_live.ApiKey}";
+            var http = _http.CreateClient();
+            http.Timeout = TimeSpan.FromSeconds(30);
+            using var doc = JsonDocument.Parse(await http.GetStringAsync(url, ct));
+            return doc.RootElement.GetProperty("models").EnumerateArray()
+                .Where(m => m.TryGetProperty("supportedGenerationMethods", out var g) && g.EnumerateArray().Any(x => x.GetString() == "generateContent"))
+                .Select(m => (m.GetProperty("name").GetString() ?? "").Replace("models/", ""))
+                .Where(n => n.StartsWith("gemini", StringComparison.OrdinalIgnoreCase) && !n.Contains("tts") && !n.Contains("image") && !n.Contains("embedding"))
+                .OrderByDescending(n => n).ToList();
+        }
+
         private readonly GeminiSettings _live;
         private readonly GeminiSettings _defaults;
         private readonly GeminiPricing _pricing;
@@ -108,16 +125,19 @@ namespace MedicalApp.Services
             "BULETIN DE ANALIZE (TEST ANONIM)\nHemoglobina 13,5 g/dL (12,0 - 16,0)\nGlicemie 112 mg/dL (70 - 100)\n" +
             "Colesterol total 245 mg/dL (< 200)\nCreatinina 0,90 mg/dL (0,60 - 1,10)\nTSH 2,10 µUI/mL (0,40 - 4,00)";
 
-        public async Task<AiTestResult> TestAsync(string model, CancellationToken ct = default)
+        public async Task<AiTestResult> TestAsync(string model, string? thinkingLevel = null, CancellationToken ct = default)
         {
             model = model.Trim();
             var sw = Stopwatch.StartNew();
             try
             {
                 var isG3 = model.StartsWith("gemini-3", StringComparison.OrdinalIgnoreCase);
-                object gen = isG3
-                    ? new { responseMimeType = "application/json", maxOutputTokens = 2048, thinkingConfig = new { thinkingLevel = "minimal" } }
-                    : new { responseMimeType = "application/json", maxOutputTokens = 2048, temperature = 0.0 };
+                var level = SafeLevel(model, Levels.Contains(thinkingLevel) ? thinkingLevel : null);
+                object gen = !isG3
+                    ? new { responseMimeType = "application/json", maxOutputTokens = 4096, temperature = 0.0 }
+                    : level != null
+                        ? new { responseMimeType = "application/json", maxOutputTokens = 4096, thinkingConfig = new { thinkingLevel = level } }
+                        : (object)new { responseMimeType = "application/json", maxOutputTokens = 4096 };
                 var body = new
                 {
                     contents = new[] { new { role = "user", parts = new[] { new { text =

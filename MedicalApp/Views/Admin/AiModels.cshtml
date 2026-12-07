@@ -50,6 +50,14 @@
         <div class="card-header fw-semibold">Modifică</div>
         <div class="card-body">
             <datalist id="aiModelList">@foreach (var m in sugg) { <option value="@m"></option> }</datalist>
+            <div class="alert alert-light border small mb-3" data-testid="ai-howto-new">
+                <b>Cum introduc un model nou:</b> scrie numele exact în câmp (sau alege-l din lista de mai jos) &rarr; <b>Testează</b> &rarr; dacă e ✅ și „răspuns de” are același nume &rarr; <b>Salvează</b>.
+                <div class="mt-2">
+                    <button type="button" class="btn btn-outline-dark btn-sm" id="aiListBtn" data-testid="ai-list-google">Vezi modelele disponibile la Google</button>
+                    <div id="aiListOut" class="mt-2 d-flex flex-wrap gap-1" data-testid="ai-list-google-out"></div>
+                    <div id="aiListHint" class="form-text d-none">Apasă pe un nume ca să-l pui la „Model principal”. Ține apăsat Shift pentru Rezerva 1, Ctrl pentru Rezerva 2.</div>
+                </div>
+            </div>
             @foreach (var (name, label, val, tid) in new[] {
                 ("mainModel", "Model principal", eff.Main, "main"),
                 ("fallbackModel", "Rezerva 1 (gol = fără)", eff.Fallback, "fb"),
@@ -155,17 +163,39 @@ document.querySelectorAll('[data-ai-test]').forEach(function (btn) {
         var tok = document.querySelector('#aiForm input[name="__RequestVerificationToken"]').value;
         btn.disabled = true; out.className = 'small mt-1 text-muted'; out.textContent = 'Se testează ' + model + '…';
         fetch('@Url.Action("TestAiModel")', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': tok },
-            body: 'model=' + encodeURIComponent(model) + '&__RequestVerificationToken=' + encodeURIComponent(tok) })
+            body: 'model=' + encodeURIComponent(model) + '&thinkingLevel=' + encodeURIComponent(document.querySelector('[name="thinkingLevel"]').value) +
+                  '&__RequestVerificationToken=' + encodeURIComponent(tok) })
             .then(function (r) { return r.json(); })
             .then(function (d) {
-                var t = (d.ok ? '✅ Funcționează' : '❌ Nu a trecut testul') + ' · valori corecte ' + d.correct + '/' + d.total +
+                var redirected = d.ok && d.servedModel && d.servedModel.toLowerCase().indexOf(model.toLowerCase()) !== 0;
+                var t = (d.ok ? (redirected ? '⚠ Funcționează, dar Google a răspuns cu ALT model' : '✅ Funcționează') : '❌ Nu a trecut testul') +
+                    ' · valori corecte ' + d.correct + '/' + d.total +
                     ' · ' + (d.ms / 1000).toFixed(1) + ' s · ' + d.inTokens + '+' + d.outTokens + ' tokeni · ~$' + Number(d.costUsd).toFixed(5);
                 if (d.servedModel) t += ' · răspuns de: ' + d.servedModel;
+                if (redirected) t += ' — „' + model + '” este redirecționat de Google; alege direct modelul dorit.';
                 if (d.error) t += ' · ' + d.error;
-                out.className = 'small mt-1 fw-semibold ' + (d.ok ? 'text-success' : 'text-danger'); out.textContent = t;
+                out.className = 'small mt-1 fw-semibold ' + (d.ok ? (redirected ? 'text-warning-emphasis' : 'text-success') : 'text-danger'); out.textContent = t;
             })
             .catch(function () { out.className = 'small mt-1 text-danger'; out.textContent = 'Eroare la test. Încearcă din nou.'; })
             .then(function () { btn.disabled = false; });
     });
+});
+document.getElementById('aiListBtn').addEventListener('click', function () {
+    var btn = this, out = document.getElementById('aiListOut');
+    btn.disabled = true; out.textContent = 'Se încarcă lista…';
+    fetch('@Url.Action("ListAiModels")').then(function (r) { return r.json(); }).then(function (d) {
+        out.textContent = '';
+        if (!d.ok || !d.models.length) { out.textContent = 'Lista nu a putut fi încărcată. Poți scrie numele manual.'; return; }
+        var dl = document.getElementById('aiModelList'), inputs = document.querySelectorAll('[data-ai-model]');
+        d.models.forEach(function (m) {
+            var o = document.createElement('option'); o.value = m; dl.appendChild(o);
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm btn-light border font-monospace'; b.textContent = m;
+            b.setAttribute('data-testid', 'ai-google-model-' + m);
+            b.addEventListener('click', function (e) { var i = inputs[e.shiftKey ? 1 : (e.ctrlKey ? 2 : 0)]; i.value = m; i.focus(); });
+            out.appendChild(b);
+        });
+        document.getElementById('aiListHint').classList.remove('d-none');
+    }).catch(function () { out.textContent = 'Lista nu a putut fi încărcată. Poți scrie numele manual.'; })
+      .then(function () { btn.disabled = false; });
 });
 </script>
