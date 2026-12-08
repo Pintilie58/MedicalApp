@@ -6,6 +6,10 @@
 }
 
 <style>
+    @@keyframes btnPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    .btn-pulse { animation: btnPulse 1.1s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(13,110,253,.18); }
+    .btn-pulse:hover { animation-play-state: paused; }
+    @@media (prefers-reduced-motion: reduce) { .btn-pulse { animation: none; } }
     .history-table td.h-actions .btn { white-space: nowrap; }
     .history-table td.h-check { text-align: center; }
     .history-table td.h-check .form-check-input { margin: 0; width: 1.7rem; height: 1.7rem; border: 2px solid #2E7D4F; cursor: pointer; box-shadow: 0 0 0 3px rgba(46,125,79,.12); }
@@ -390,6 +394,7 @@
                     sel = selected();
                 }
                 btn.disabled = sel.length < MIN || sel.length > MAX;
+                btn.classList.toggle('btn-pulse', !btn.disabled);
                 if (counter) {
                     counter.textContent = sel.length + '/' + MAX;
                     counter.className = 'badge ms-2 ' +
