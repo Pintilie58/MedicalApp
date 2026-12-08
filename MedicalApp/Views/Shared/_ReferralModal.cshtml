@@ -1,5 +1,5 @@
 ﻿@using System.Text.Json
-@* "Promovează și câștigă" modal — opened from the navbar button; data comes from /Referral/My. *@
+@* "Invită și câștigă" modal — opened from the navbar button; data comes from /Referral/My. *@
 @{
     var refI18n = new Dictionary<string, string>
     {
@@ -131,12 +131,20 @@
         $('refFriends').innerHTML = rows || '<tr><td colspan="5" class="text-muted">' + esc(T.none) + '</td></tr>';
     }
     function open() {
-        modal.hidden = false; void modal.offsetWidth; modal.classList.add('is-open');
-        document.body.style.overflow = 'hidden';
         fetch('/Referral/My', { credentials: 'same-origin' })
-            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-            .then(fill)
-            .catch(function () { $('refToast').textContent = T.error; });
+            .then(function (r) {
+                if (r.status === 401) { window.location.href = '@Url.Action("Index", "Home")'; throw 1; }
+                if (!r.ok) throw 0; return r.json();
+            })
+            .then(function (d) {
+                modal.hidden = false; void modal.offsetWidth; modal.classList.add('is-open');
+                document.body.style.overflow = 'hidden';
+                fill(d);
+            })
+            .catch(function (x) {
+                if (x === 1) return;
+                modal.hidden = false; modal.classList.add('is-open'); $('refToast').textContent = T.error;
+            });
     }
     function close() {
         modal.classList.remove('is-open'); document.body.style.overflow = '';

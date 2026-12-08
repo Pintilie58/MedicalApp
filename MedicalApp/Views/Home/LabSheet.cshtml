@@ -71,6 +71,10 @@
         @if (emailStatus == "sent" && userEmail != null) { <p class="msg ok" data-testid="lab-sheet-email-sent">@string.Format(T("lsEmailSent"), userEmail)</p> }
         @if (emailStatus == "fail") { <p class="msg err" data-testid="lab-sheet-email-fail">@T("lsEmailFail")</p> }
         <button class="print" onclick="window.print()" data-testid="lab-sheet-print-btn">@T("lsPrint")</button>
+        @if (string.IsNullOrEmpty(userEmail))
+        {
+            <a class="print outline" style="text-decoration:none" href="/" data-testid="lab-sheet-back-landing">&larr; @T("lsBack")</a>
+        }
         @if (!string.IsNullOrEmpty(userEmail))
         {
             <form method="post" action="/Home/EmailLabSheet" style="display:inline">

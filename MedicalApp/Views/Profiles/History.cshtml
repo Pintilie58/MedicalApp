@@ -7,6 +7,9 @@
 
 <style>
     .history-table td.h-actions .btn { white-space: nowrap; }
+    .history-table td.h-check { text-align: center; }
+    .history-table td.h-check .form-check-input { margin: 0; width: 1.7rem; height: 1.7rem; border: 2px solid #2E7D4F; cursor: pointer; box-shadow: 0 0 0 3px rgba(46,125,79,.12); }
+    .history-table td.h-check .form-check-input:checked { background-color: #2E7D4F; border-color: #2E7D4F; }
     @@media (max-width: 991.98px) {
         /* Tablet & phone: one card per interpretation — checkbox + date + file name on
            top, a strip of labelled chips (sample date, parameters, abnormal), then the
@@ -16,7 +19,6 @@
         .history-table > tbody > tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6rem; row-gap: .35rem; padding: .7rem .25rem .8rem; border-top: 1px solid #e9ecef; }
         .history-table > tbody > tr > td { border: 0; padding: 0; box-shadow: none; width: auto; }
         .history-table td.h-check { order: 1; flex: 0 0 auto; }
-        .history-table td.h-check .form-check-input { margin: 0; width: 1.2rem; height: 1.2rem; }
         .history-table td.h-date { order: 2; flex: 0 0 auto; }
         .history-table td.h-date .fw-semibold, .history-table td.h-date .small { display: inline; }
         .history-table td.h-date .small { margin-left: .35rem; }
@@ -204,7 +206,7 @@
                     <table class="table table-hover align-middle history-table" data-testid="history-table">
                         <thead class="table-light">
                             <tr>
-                                <th style="width:40px;"></th>
+                                <th style="width:64px;" class="text-center" data-testid="history-th-select">@Loc.T("HistoryThSelect")</th>
                                 <th>@Loc.T("HistoryThDate")</th>
                                 <th>@Loc.T("HistoryThFile")</th>
                                 <th>@Loc.T("HistoryThSampleDate")</th>

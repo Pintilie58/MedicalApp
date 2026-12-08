@@ -93,7 +93,7 @@ namespace MedicalApp.Controllers
             return View();
         }
 
-        // Data for the "Promote & earn" modal of the signed-in user.
+        // Data for the "Invite & earn" modal of the signed-in user.
         [HttpGet]
         public async Task<IActionResult> My()
         {
