@@ -73,7 +73,7 @@
         <button class="print" onclick="window.print()" data-testid="lab-sheet-print-btn">@T("lsPrint")</button>
         @if (string.IsNullOrEmpty(userEmail))
         {
-            <a class="print outline" style="text-decoration:none" href="/" data-testid="lab-sheet-back-landing">&larr; @T("lsBack")</a>
+            <a class="print outline" style="text-decoration:none" href="/" data-close-tab data-testid="lab-sheet-back-landing">&larr; @T("lsBack")</a>
         }
         @if (!string.IsNullOrEmpty(userEmail))
         {
@@ -83,8 +83,18 @@
                 <input type="hidden" name="missing" value="@string.Join(",", missing)" />
                 <button type="submit" class="print outline" data-testid="lab-sheet-email-btn">&#9993; @T("lsEmailBtn")</button>
             </form>
-            <div><a class="print outline" style="text-decoration:none;margin-left:0" href="/Account/Dashboard" data-testid="lab-sheet-back-dashboard">&larr; @Loc.T("BackToDashboard")</a></div>
+            <div><a class="print outline" style="text-decoration:none;margin-left:0" href="/Account/Dashboard" data-close-tab data-testid="lab-sheet-back-dashboard">&larr; @Loc.T("BackToDashboard")</a></div>
         }
     </div>
+    <script>
+        // The sheet opens in its own tab: close it so the user lands back on the original tab; if the browser refuses, navigate.
+        document.querySelectorAll('[data-close-tab]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                window.close();
+                setTimeout(function () { window.location.href = a.href; }, 250);
+            });
+        });
+    </script>
 </body>
 </html>
