@@ -54,6 +54,7 @@
                 <b>Cum introduc un model nou:</b> scrie numele exact în câmp (sau alege-l din lista de mai jos) &rarr; <b>Testează</b> &rarr; dacă e ✅ și „răspuns de” are același nume &rarr; <b>Salvează</b>.
                 <div class="mt-2">
                     <button type="button" class="btn btn-outline-dark btn-sm" id="aiListBtn" data-testid="ai-list-google">Vezi modelele disponibile la Google</button>
+                    <label class="form-check-label small ms-2"><input type="checkbox" class="form-check-input me-1" id="aiListOld" data-testid="ai-list-show-old" />Arată și modelele vechi / blocate</label>
                     <div id="aiListOut" class="mt-2 d-flex flex-wrap gap-1" data-testid="ai-list-google-out"></div>
                     <div id="aiListHint" class="form-text d-none">Apasă pe un nume ca să-l pui la „Model principal”. Ține apăsat Shift pentru Rezerva 1, Ctrl pentru Rezerva 2.</div>
                 </div>
@@ -180,21 +181,33 @@ document.querySelectorAll('[data-ai-test]').forEach(function (btn) {
             .then(function () { btn.disabled = false; });
     });
 });
-document.getElementById('aiListBtn').addEventListener('click', function () {
-    var btn = this, out = document.getElementById('aiListOut');
-    btn.disabled = true; out.textContent = 'Se încarcă lista…';
-    fetch('@Url.Action("ListAiModels")').then(function (r) { return r.json(); }).then(function (d) {
-        out.textContent = '';
-        if (!d.ok || !d.models.length) { out.textContent = 'Lista nu a putut fi încărcată. Poți scrie numele manual.'; return; }
-        var dl = document.getElementById('aiModelList'), inputs = document.querySelectorAll('[data-ai-model]');
-        d.models.forEach(function (m) {
-            var o = document.createElement('option'); o.value = m; dl.appendChild(o);
+var aiOld = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(eff.Blocked.Concat(redirects.Select(r => r.Requested)).Select(x => x.ToLowerInvariant()).Distinct()));
+var aiModels = null;
+function aiMajor(m) { var x = /^gemini-(\d+)/i.exec(m); return x ? parseInt(x[1], 10) : 0; }
+function aiRender() {
+    var out = document.getElementById('aiListOut'), showOld = document.getElementById('aiListOld').checked;
+    out.textContent = '';
+    var top = Math.max.apply(null, aiModels.map(aiMajor));
+    var list = showOld ? aiModels : aiModels.filter(function (m) { return aiMajor(m) === top && aiOld.indexOf(m.toLowerCase()) < 0; });
+    var hidden = aiModels.length - list.length;
+    var dl = document.getElementById('aiModelList'), inputs = document.querySelectorAll('[data-ai-model]');
+    list.forEach(function (m) {
+            if (!dl.querySelector("option[value=\""+m+"\"]")) { var o = document.createElement("option"); o.value = m; dl.appendChild(o); }
             var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm btn-light border font-monospace'; b.textContent = m;
             b.setAttribute('data-testid', 'ai-google-model-' + m);
             b.addEventListener('click', function (e) { var i = inputs[e.shiftKey ? 1 : (e.ctrlKey ? 2 : 0)]; i.value = m; i.focus(); });
             out.appendChild(b);
         });
-        document.getElementById('aiListHint').classList.remove('d-none');
+    if (hidden > 0) { var s = document.createElement('span'); s.className = 'small text-muted align-self-center ms-1'; s.textContent = '(+' + hidden + ' vechi/blocate ascunse)'; out.appendChild(s); }
+    document.getElementById('aiListHint').classList.remove('d-none');
+}
+document.getElementById('aiListOld').addEventListener('change', function () { if (aiModels) aiRender(); });
+document.getElementById('aiListBtn').addEventListener('click', function () {
+    var btn = this, out = document.getElementById('aiListOut');
+    btn.disabled = true; out.textContent = 'Se încarcă lista…';
+    fetch('@Url.Action("ListAiModels")').then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok || !d.models.length) { out.textContent = 'Lista nu a putut fi încărcată. Poți scrie numele manual.'; return; }
+        aiModels = d.models; aiRender();
     }).catch(function () { out.textContent = 'Lista nu a putut fi încărcată. Poți scrie numele manual.'; })
       .then(function () { btn.disabled = false; });
 });
