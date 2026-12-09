@@ -1097,6 +1097,9 @@ namespace MedicalApp.Controllers
             // Individual: family profiles in dbo.Profiles
             _db.Profiles.RemoveRange(_db.Profiles.Where(p => p.UserEmail == e));
 
+            // Referral rows: otherwise a re-registered account with the same e-mail inherits the old reward.
+            _db.ReferralRewards.RemoveRange(_db.ReferralRewards.Where(r => r.ReferredEmail == e || r.ReferrerEmail == e));
+
             // Clinic: the clinic row + every CAM artefact attached to its ClinicId.
             // We resolve ClinicId once and then remove from every CAM table.
             var clinic = await _db.Clinics.FirstOrDefaultAsync(c => c.UserEmail == e);

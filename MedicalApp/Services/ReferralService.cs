@@ -45,7 +45,7 @@ namespace MedicalApp.Services
         }
 
         public static int BonusFor(int creditsPurchased) =>
-            Math.Clamp(creditsPurchased * BonusPercent / 100, BonusMin, BonusMax);
+            Math.Clamp((int)Math.Round(creditsPurchased * BonusPercent / 100m, MidpointRounding.AwayFromZero), BonusMin, BonusMax);
 
         public static string Normalize(string? code) => (code ?? "").Trim().ToUpperInvariant();
 
