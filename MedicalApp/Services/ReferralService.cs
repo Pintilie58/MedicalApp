@@ -82,6 +82,11 @@ namespace MedicalApp.Services
             return users.Count;
         }
 
+        /// <summary>Startup: drop rewards whose friend no longer exists or belongs to an earlier, deleted account with the same e-mail.</summary>
+        public Task<int> CleanupOrphanRewardsAsync(CancellationToken ct = default) =>
+            _db.ReferralRewards.Where(r => !_db.Users.Any(u => u.Email == r.ReferredEmail && u.DataC <= r.CreatedAt))
+                .ExecuteDeleteAsync(ct);
+
         public Task<User?> FindOwnerAsync(string? code, CancellationToken ct = default)
         {
             var c = Normalize(code);

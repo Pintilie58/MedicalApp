@@ -351,6 +351,8 @@ using (var scopedServices = app.Services.CreateScope())
             using var refScope = app.Services.CreateScope();
             var n = await refScope.ServiceProvider.GetRequiredService<ReferralService>().BackfillCodesAsync();
             if (n > 0) seedLogger.LogInformation("Referral: generated invite codes for {Count} existing users.", n);
+            var orphans = await refScope.ServiceProvider.GetRequiredService<ReferralService>().CleanupOrphanRewardsAsync();
+            if (orphans > 0) seedLogger.LogInformation("Referral: removed {Count} reward rows left by deleted accounts.", orphans);
         }
         catch (Exception ex) { seedLogger.LogWarning(ex, "Referral code backfill skipped (migration not applied yet?)."); }
     }
