@@ -66,7 +66,7 @@ namespace MedicalApp.Services
         // keywords, multiple whitespace, both colon and dash separators.
         // Captures: group 1 = name, group 2 = email.
         private static readonly Regex MedicalAppBlockRx = new(
-            @"\[MedicalApp\]\s*\r?\n" +
+            @"\[\s*(?:My)?\s*MedicalApp(?:\s*\.\s*NET)?\s*\]\s*\r?\n" +
             @"\s*(?:Pacient|Patient|Nume|Name|Nom|Nombre)\s*[:\-]\s*(.+?)\s*\r?\n" +
             @"\s*(?:Email|E-mail|eMail|Mail|Correo|Courriel)\s*[:\-]\s*([A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,})",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
