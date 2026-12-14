@@ -45,7 +45,8 @@ namespace MedicalApp.Areas.CAM.Controllers
         // ----- POST: salvează un override manual nume+email per PDF -----
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SaveOverride(string fileName, string overrideName, string overrideEmail)
+        public async Task<IActionResult> SaveOverride(string fileName, string overrideName, string overrideEmail,
+            int? patientId, bool confirmNewPatient = false)
         {
             if (string.IsNullOrEmpty(CurrentEmail))
                 return RedirectToAction("Index", "Home", new { area = "" });
@@ -73,25 +74,48 @@ namespace MedicalApp.Areas.CAM.Controllers
                 return BackToWorkbench();
             }
 
+            var name = overrideName.Trim();
+            var email = overrideEmail.Trim().ToLowerInvariant();
+            var key = CamPatientKey.Normalize(name);
+            // Only this clinic's patients are ever looked at — never another clinic's.
+            var sameEmail = await _db.ClinicPatients.AsNoTracking()
+                .Where(p => p.ClinicId == clinic.Id && p.Email == email).ToListAsync();
+
+            ClinicPatient? chosen = null;
+            if (patientId != null)
+            {
+                chosen = sameEmail.FirstOrDefault(p => p.Id == patientId);
+                if (chosen == null)
+                {
+                    TempData["ErrorMessage"] = Loc.T("CamOvErrPatientNotFound");
+                    TempData["ScrollToFile"] = fileName;
+                    return BackToWorkbench();
+                }
+            }
+            chosen ??= sameEmail.FirstOrDefault(p => p.NameKey == key);
+            if (chosen == null && !confirmNewPatient)
+            {
+                var similar = sameEmail.FirstOrDefault(p => CamPatientKey.IsSimilar(p.NameKey, key));
+                if (similar != null)
+                {
+                    TempData["ErrorMessage"] = string.Format(Loc.T("CamOvErrSimilar"), name, similar.Name);
+                    TempData["ScrollToFile"] = fileName;
+                    return BackToWorkbench();
+                }
+            }
+            if (chosen != null) { name = chosen.Name; email = chosen.Email; }
+
             var existing = await _db.ClinicPdfOverrides
                 .FirstOrDefaultAsync(o => o.ClinicId == clinic.Id && o.FileName == fileName);
             if (existing == null)
             {
-                _db.ClinicPdfOverrides.Add(new ClinicPdfOverride
-                {
-                    ClinicId = clinic.Id,
-                    FileName = fileName,
-                    OverrideName = overrideName.Trim(),
-                    OverrideEmail = overrideEmail.Trim(),
-                    CreatedAt = DateTime.UtcNow
-                });
+                existing = new ClinicPdfOverride { ClinicId = clinic.Id, FileName = fileName };
+                _db.ClinicPdfOverrides.Add(existing);
             }
-            else
-            {
-                existing.OverrideName = overrideName.Trim();
-                existing.OverrideEmail = overrideEmail.Trim();
-                existing.CreatedAt = DateTime.UtcNow;
-            }
+            existing.OverrideName = name;
+            existing.OverrideEmail = email;
+            existing.ClinicPatientId = chosen?.Id;
+            existing.CreatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
             TempData["SuccessMessage"] = $"Override salvat pentru {fileName}.";
             // Stay on the edited row instead of jumping back to the top of
@@ -99,6 +123,58 @@ namespace MedicalApp.Areas.CAM.Controllers
             TempData["ScrollToFile"] = fileName;
             return BackToWorkbench();
         }
+
+        // ----- GET: pacienții ACESTEI clinici care au folosit e-mailul (pentru alegere în fereastra Editează) -----
+        [HttpGet]
+        public async Task<IActionResult> PatientsByEmail(string email)
+        {
+            var clinic = await CurrentClinicAsync();
+            if (clinic == null) return Unauthorized();
+            var e = (email ?? "").Trim().ToLowerInvariant();
+            if (e.Length < 3 || !e.Contains('@')) return Json(Array.Empty<object>());
+            var list = await _db.ClinicPatients.AsNoTracking()
+                .Where(p => p.ClinicId == clinic.Id && p.Email == e)
+                .OrderBy(p => p.Name)
+                .Select(p => new
+                {
+                    id = p.Id,
+                    name = p.Name,
+                    key = p.NameKey,
+                    analyses = _db.ClinicAnalyses.Count(a => a.ClinicId == clinic.Id && a.PatientId == p.Id)
+                })
+                .ToListAsync();
+            return Json(list);
+        }
+
+        // ----- GET: numele găsit în textul PDF-ului curent (doar sugestie) + verificare nume apropiat -----
+        [HttpGet]
+        public async Task<IActionResult> SuggestName(string fileName, [FromServices] CamPdfMetadataExtractor extractor)
+        {
+            var clinic = await CurrentClinicAsync();
+            if (clinic == null) return Unauthorized();
+            var safeName = Path.GetFileName(fileName ?? "");
+            if (safeName.Length == 0 || safeName != fileName) return Json(new { name = (string?)null });
+            var bytes = await _files.ReadAsync(clinic, CamFolder.Original, safeName);
+            return Json(new { name = bytes == null ? null : extractor.SuggestName(bytes) });
+        }
+
+        [HttpGet]
+        public IActionResult NameMatch(string name, string keys)
+        {
+            if (string.IsNullOrEmpty(CurrentEmail)) return Unauthorized();
+            var k = CamPatientKey.Normalize(name);
+            var all = (keys ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries);
+            return Json(new
+            {
+                key = k,
+                exact = all.Contains(k),
+                similar = all.Where(x => CamPatientKey.IsSimilar(x, k)).ToArray()
+            });
+        }
+
+        private async Task<Clinic?> CurrentClinicAsync() =>
+            string.IsNullOrEmpty(CurrentEmail) ? null
+                : await _db.Clinics.AsNoTracking().FirstOrDefaultAsync(c => c.UserEmail == CurrentEmail);
 
         // ----- POST: clear override (revine la auto-extracție) -----
         [HttpPost]

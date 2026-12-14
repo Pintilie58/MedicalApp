@@ -35,6 +35,9 @@ namespace MedicalApp.Models
         [StringLength(200)]
         public string OverrideEmail { get; set; } = string.Empty;
 
+        /// <summary>Existing patient chosen by the operator (same clinic). Null = a new patient is created at batch time.</summary>
+        public int? ClinicPatientId { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

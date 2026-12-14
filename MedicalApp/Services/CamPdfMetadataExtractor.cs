@@ -232,6 +232,29 @@ namespace MedicalApp.Services
             return result;
         }
 
+        /// <summary>Suggestion only for the operator: the [MedicalApp] name or a "Nume:/Pacient:" label line. Null when not found.</summary>
+        public string? SuggestName(byte[] pdfBytes)
+        {
+            try
+            {
+                using var ms = new MemoryStream(pdfBytes);
+                var text = PdfTextExtractor.Extract(ms);
+                if (string.IsNullOrWhiteSpace(text)) return null;
+                var block = MedicalAppBlockRx.Match(text);
+                if (block.Success)
+                {
+                    var n = CleanCandidate(block.Groups[1].Value);
+                    if (IsPlausibleName(n)) return n;
+                }
+                return FindNameByLabel(text);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "CAM SuggestName failed.");
+                return null;
+            }
+        }
+
         private static int CountMedicalKeywords(string text)
         {
             var lower = text.ToLowerInvariant();

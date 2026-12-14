@@ -60,5 +60,29 @@ namespace MedicalApp.Services
 
             return string.Join(' ', tokens);
         }
+
+        /// <summary>Two normalized keys that probably name the same person (typo, Ion/Ioan, a missing middle name).</summary>
+        public static bool IsSimilar(string keyA, string keyB)
+        {
+            if (keyA.Length == 0 || keyB.Length == 0 || keyA == keyB) return false;
+            var a = keyA.Split(' '); var b = keyB.Split(' ');
+            if (a.All(b.Contains) || b.All(a.Contains)) return true;
+            return Distance(keyA, keyB) <= Math.Max(2, Math.Min(keyA.Length, keyB.Length) / 6);
+        }
+
+        private static int Distance(string a, string b)
+        {
+            var prev = new int[b.Length + 1];
+            var cur = new int[b.Length + 1];
+            for (int j = 0; j <= b.Length; j++) prev[j] = j;
+            for (int i = 1; i <= a.Length; i++)
+            {
+                cur[0] = i;
+                for (int j = 1; j <= b.Length; j++)
+                    cur[j] = Math.Min(Math.Min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+                (prev, cur) = (cur, prev);
+            }
+            return prev[b.Length];
+        }
     }
 }

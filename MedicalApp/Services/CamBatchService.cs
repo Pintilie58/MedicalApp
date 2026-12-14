@@ -455,7 +455,11 @@ namespace MedicalApp.Services
 
             // 4. Find or create patient (lookup by NameKey + Email)
             var nameKey = CamPatientKey.Normalize(meta!.PatientName!);
-            var patient = await db.ClinicPatients.FirstOrDefaultAsync(p =>
+            // Operator picked an existing patient: attach to that exact record (same clinic only).
+            var patient = overrideRow?.ClinicPatientId is int chosenId
+                ? await db.ClinicPatients.FirstOrDefaultAsync(p => p.Id == chosenId && p.ClinicId == clinic.Id)
+                : null;
+            patient ??= await db.ClinicPatients.FirstOrDefaultAsync(p =>
                 p.ClinicId == clinic.Id &&
                 p.NameKey == nameKey &&
                 p.Email == meta.PatientEmail);

@@ -209,15 +209,11 @@ else
                     <input type="text" id="editFileName" name="fileName" class="form-control bg-light" readonly
                            data-testid="cam-checkpdfs-edit-filename" />
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small">@Loc.T("CamCheckModalName")</label>
-                    <input type="text" id="editName" name="overrideName" required class="form-control"
-                           placeholder="@Loc.T("CamCheckModalNamePh")" data-testid="cam-checkpdfs-edit-name" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small">@Loc.T("CamCheckModalEmail")</label>
-                    <input type="email" id="editEmail" name="overrideEmail" required class="form-control"
+                <div class="mb-2">
+                    <label class="form-label fw-semibold small" for="editEmail">1. @Loc.T("CamCheckModalEmail")</label>
+                    <input type="email" id="editEmail" name="overrideEmail" required class="form-control" autocomplete="off"
                            placeholder="@Loc.T("CamCheckModalEmailPh")" data-testid="cam-checkpdfs-edit-email" />
+                    <div class="form-text">@Loc.T("CamOvEmailFirst")</div>
                     <div id="editEmailHint" class="small mt-1 d-none" data-testid="cam-checkpdfs-edit-hint">
                         <span class="text-warning">&#128172; @Loc.T("CamCheckModalDidYouMean")</span>
                         <button type="button" id="editEmailHintApply"
@@ -226,6 +222,30 @@ else
                         <span class="text-muted">@Loc.T("CamCheckModalDidYouMeanAfter")</span>
                     </div>
                 </div>
+                <div id="ovPatients" class="cam-ov-box mb-3 d-none" data-testid="cam-ov-patients">
+                    <div class="small fw-semibold mb-1">@Loc.T("CamOvExistingTitle")</div>
+                    <div id="ovPatientList" class="d-flex flex-column gap-1" data-testid="cam-ov-patient-list"></div>
+                    <div id="ovPatientNone" class="small text-muted d-none" data-testid="cam-ov-patient-none">@Loc.T("CamOvExistingNone")</div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold small" for="editName">2. @Loc.T("CamCheckModalName")</label>
+                    <input type="text" id="editName" name="overrideName" required class="form-control" autocomplete="off"
+                           placeholder="@Loc.T("CamCheckModalNamePh")" data-testid="cam-checkpdfs-edit-name" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted mb-1" for="ovPdfName">@Loc.T("CamOvPdfName")</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="ovPdfName" class="form-control bg-light" readonly data-testid="cam-ov-pdf-name" />
+                        <button type="button" id="ovUsePdfName" class="btn btn-outline-primary" disabled data-testid="cam-ov-use-pdf-name">@Loc.T("CamOvUseName")</button>
+                    </div>
+                    <div id="ovPdfNameNone" class="small text-muted mt-1 d-none" data-testid="cam-ov-pdf-name-none">@Loc.T("CamOvPdfNameNone")</div>
+                </div>
+                <div id="ovStatus" class="small fw-semibold rounded px-2 py-2 d-none" data-testid="cam-ov-status"></div>
+                <div id="ovConfirmWrap" class="form-check mt-2 d-none">
+                    <input class="form-check-input" type="checkbox" id="ovConfirmNew" name="confirmNewPatient" value="true" data-testid="cam-ov-confirm-new" />
+                    <label class="form-check-label small" for="ovConfirmNew">@Loc.T("CamOvConfirmNew")</label>
+                </div>
+                <input type="hidden" id="ovPatientId" name="patientId" value="" data-testid="cam-ov-patient-id" />
             </div>
             <div class="modal-footer">
                 <button type="submit"
@@ -281,6 +301,101 @@ else
             var delBtn = document.querySelector('[data-testid="cam-checkpdfs-edit-delete"]');
             if (delBtn) delBtn.dataset.confirmBody = CAM_DELETE_CONFIRM_BODY_TPL.replace('{0}', fname);
             checkEmailTypo();
+            ovReset(); ovLoadPatients(); ovLoadPdfName(fname);
+        });
+
+        // ---- Patient identity: e-mail first, then pick an existing patient of THIS clinic ----
+        var OV = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+            analyses = Loc.T("CamOvAnalyses"), loading = Loc.T("CamOvLoading"), existing = Loc.T("CamOvStatusExisting"),
+            isNew = Loc.T("CamOvStatusNew"), similar = Loc.T("CamOvStatusSimilar"),
+            patientsUrl = Url.Action("PatientsByEmail", "CheckPdfs", new { area = "CAM" }),
+            nameUrl = Url.Action("SuggestName", "CheckPdfs", new { area = "CAM" }),
+            matchUrl = Url.Action("NameMatch", "CheckPdfs", new { area = "CAM" }) }));
+        var ovPatients = [], ovTimerE = null, ovTimerN = null, ovSeq = 0;
+        var nameInput = document.getElementById('editName');
+        var pidInput = document.getElementById('ovPatientId');
+        var statusBox = document.getElementById('ovStatus');
+        var confirmWrap = document.getElementById('ovConfirmWrap');
+        var confirmBox = document.getElementById('ovConfirmNew');
+        var saveBtn = document.querySelector('[data-testid="cam-checkpdfs-edit-save"]');
+        function ovReset() {
+            ovPatients = []; pidInput.value = ''; confirmBox.checked = false;
+            document.getElementById('ovPdfName').value = ''; document.getElementById('ovUsePdfName').disabled = true;
+            document.getElementById('ovPdfNameNone').classList.add('d-none');
+            ovStatus(null); ovRender();
+        }
+        function ovStatus(kind, text) {
+            statusBox.className = 'small fw-semibold rounded px-2 py-2 ' + (kind ? ({ ok: 'cam-ov-ok', neu: 'cam-ov-new', warn: 'cam-ov-warn' })[kind] : 'd-none');
+            statusBox.textContent = text || '';
+            var needConfirm = kind === 'warn';
+            confirmWrap.classList.toggle('d-none', !needConfirm);
+            confirmBox.required = needConfirm;
+            if (!needConfirm) confirmBox.checked = false;
+        }
+        function ovRender() {
+            var box = document.getElementById('ovPatients'), list = document.getElementById('ovPatientList');
+            var email = (emailInput.value || '').trim();
+            box.classList.toggle('d-none', email.indexOf('@@') < 1);
+            list.textContent = '';
+            document.getElementById('ovPatientNone').classList.toggle('d-none', ovPatients.length > 0);
+            ovPatients.forEach(function (p) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'btn btn-sm text-start cam-ov-patient' + (String(p.id) === pidInput.value ? ' is-selected' : '');
+                b.setAttribute('data-testid', 'cam-ov-patient-' + p.id);
+                b.innerHTML = '<span class="fw-semibold"></span> <span class="text-muted small"></span>';
+                b.children[0].textContent = p.name;
+                b.children[1].textContent = '· ' + OV.analyses.replace('{0}', p.analyses);
+                b.addEventListener('click', function () { nameInput.value = p.name; ovSelect(p); });
+                list.appendChild(b);
+            });
+        }
+        function ovSelect(p) {
+            pidInput.value = p ? String(p.id) : '';
+            if (p) ovStatus('ok', OV.existing.replace('{0}', p.name));
+            ovRender();
+        }
+        function ovLoadPatients() {
+            var email = (emailInput.value || '').trim(), seq = ++ovSeq;
+            if (email.indexOf('@@') < 1) { ovPatients = []; ovSelect(null); ovEvaluate(); return; }
+            fetch(OV.patientsUrl + '?email=' + encodeURIComponent(email), { credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : []; })
+                .then(function (list) { if (seq !== ovSeq) return; ovPatients = list; ovSelect(null); ovEvaluate(); })
+                .catch(function () { });
+        }
+        function ovLoadPdfName(fname) {
+            var out = document.getElementById('ovPdfName');
+            out.value = OV.loading;
+            fetch(OV.nameUrl + '?fileName=' + encodeURIComponent(fname), { credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : { name: null }; })
+                .then(function (d) {
+                    out.value = d.name || '';
+                    document.getElementById('ovUsePdfName').disabled = !d.name;
+                    document.getElementById('ovPdfNameNone').classList.toggle('d-none', !!d.name);
+                })
+                .catch(function () { out.value = ''; });
+        }
+        function ovEvaluate() {
+            var name = (nameInput.value || '').trim();
+            if (!name) { ovSelect(null); ovStatus(null); return; }
+            var keys = ovPatients.map(function (p) { return p.key; }).join('|');
+            fetch(OV.matchUrl + '?name=' + encodeURIComponent(name) + '&keys=' + encodeURIComponent(keys), { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (m) {
+                    if ((nameInput.value || '').trim() !== name) return;
+                    var exact = ovPatients.filter(function (p) { return p.key === m.key; })[0];
+                    if (exact) { ovSelect(exact); return; }
+                    ovSelect(null);
+                    var sim = ovPatients.filter(function (p) { return m.similar.indexOf(p.key) >= 0; })
+                        .map(function (p) { return p.name; });
+                    if (sim.length) ovStatus('warn', OV.similar.replace('{0}', sim.join(', ')));
+                    else ovStatus('neu', OV.isNew);
+                })
+                .catch(function () { });
+        }
+        nameInput.addEventListener('input', function () { pidInput.value = ''; clearTimeout(ovTimerN); ovTimerN = setTimeout(ovEvaluate, 300); });
+        document.getElementById('ovUsePdfName').addEventListener('click', function () {
+            nameInput.value = document.getElementById('ovPdfName').value; pidInput.value = ''; ovEvaluate(); nameInput.focus();
         });
 
         // ---- "Did you mean ...?" client-side typo hint (Levenshtein <= 2) ----
@@ -338,17 +453,27 @@ else
                 hintBox.classList.add('d-none');
             }
         }
-        if (emailInput) emailInput.addEventListener('input', checkEmailTypo);
+        if (emailInput) emailInput.addEventListener('input', function () {
+            checkEmailTypo(); clearTimeout(ovTimerE); ovTimerE = setTimeout(ovLoadPatients, 400);
+        });
         if (hintApply) hintApply.addEventListener('click', function () {
             if (emailInput) {
                 emailInput.value = hintApply.textContent;
                 hintBox.classList.add('d-none');
+                ovLoadPatients();
                 emailInput.focus();
             }
         });
     });
 </script>
 <style>
+    .cam-ov-box { background: #F4F8F5; border: 1px solid #D5E4DA; border-radius: 10px; padding: 10px 12px; }
+    .cam-ov-patient { background: #fff; border: 1px solid #CFDCD3; border-radius: 8px; transition: background-color .15s, border-color .15s; }
+    .cam-ov-patient:hover { border-color: #2E7D4F; }
+    .cam-ov-patient.is-selected { background: #E3F1E8; border: 2px solid #2E7D4F; }
+    .cam-ov-ok { background: #E3F1E8; color: #1E5E3A; }
+    .cam-ov-new { background: #EAF1FB; color: #1F4E8C; }
+    .cam-ov-warn { background: #FFF4D6; color: #7A5400; }
     .cam-row-flash { animation: cam-row-flash 1.6s ease-out; }
     @@keyframes cam-row-flash {
         0%   { box-shadow: inset 0 0 0 3px rgba(40, 167, 69, 0.7); }

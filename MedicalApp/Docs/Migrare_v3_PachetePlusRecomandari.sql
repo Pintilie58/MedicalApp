@@ -200,6 +200,23 @@ BEGIN
     VALUES (N'20261207211638_AddAiModelSettings', N'9.0.0');
 END;
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214151906_AddOverridePatientLink'
+)
+BEGIN
+    ALTER TABLE [ClinicPdfOverrides] ADD [ClinicPatientId] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261214151906_AddOverridePatientLink'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261214151906_AddOverridePatientLink', N'9.0.0');
+END;
+
 COMMIT;
 GO
 
