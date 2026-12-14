@@ -246,7 +246,7 @@ namespace MedicalApp.Services
                     var n = CleanCandidate(block.Groups[1].Value);
                     if (IsPlausibleName(n)) return n;
                 }
-                return FindNameByLabel(text);
+                return FindNameByLabel(text) ?? FindNameByTableCell(text);
             }
             catch (Exception ex)
             {
@@ -262,6 +262,22 @@ namespace MedicalApp.Services
             foreach (var kw in MedicalKeywords)
                 if (lower.Contains(kw)) hits++;
             return hits;
+        }
+
+        // Table layout: "Pacient    Pint Ion" — label cell, then the value cell (2+ spaces / tab apart).
+        private static readonly Regex NameCellRx = new(
+            @"(?im)^[ \t]*(?:" + string.Join("|", NameLabels.Select(Regex.Escape)) + @")(?:[ \t]{2,}|\t)([^\r\n]+)",
+            RegexOptions.Compiled);
+
+        private static string? FindNameByTableCell(string text)
+        {
+            foreach (Match m in NameCellRx.Matches(text))
+            {
+                var cell = Regex.Split(m.Groups[1].Value.Trim(), @"\s{2,}|\t")[0];
+                var candidate = CleanCandidate(cell);
+                if (IsPlausibleName(candidate)) return candidate;
+            }
+            return null;
         }
 
         private static string? FindNameByLabel(string text)
