@@ -220,6 +220,10 @@ namespace MedicalApp.Areas.CAM.Controllers
             {
                 using var ms = new MemoryStream();
                 await file.CopyToAsync(ms, HttpContext.RequestAborted);
+                var same = await CamDuplicates.FindIdenticalAsync(_files, clinic, ms.ToArray(), HttpContext.RequestAborted);
+                if (same != null)
+                    return Conflict(new { ok = false, duplicate = true,
+                        error = string.Format(Loc.T("CamUploadDuplicate"), Path.GetFileName(file.FileName), same) });
                 var stored = await _files.WriteAsync(clinic, CamFolder.Original,
                     Path.GetFileName(file.FileName), ms.ToArray(), overwrite: false, HttpContext.RequestAborted);
                 return Json(new { ok = true, name = stored, size = file.Length });

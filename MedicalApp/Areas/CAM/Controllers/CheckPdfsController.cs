@@ -298,6 +298,7 @@ namespace MedicalApp.Areas.CAM.Controllers
 
             int copied = 0, skipped = 0, rejected = 0;
             string? firstUploadedName = null;
+            var duplicates = new List<string>();
             foreach (var f in files)
             {
                 if (f == null || f.Length == 0) { skipped++; continue; }
@@ -310,6 +311,12 @@ namespace MedicalApp.Areas.CAM.Controllers
                 {
                     using var ms = new MemoryStream();
                     await f.CopyToAsync(ms);
+                    var same = await CamDuplicates.FindIdenticalAsync(_files, clinic, ms.ToArray());
+                    if (same != null)
+                    {
+                        duplicates.Add(string.Format(Loc.T("CamUploadDuplicate"), baseName, same));
+                        continue;
+                    }
                     // The store disambiguates instead of overwriting an existing file.
                     baseName = await _files.WriteAsync(clinic, CamFolder.Original, baseName,
                         ms.ToArray());
@@ -330,6 +337,7 @@ namespace MedicalApp.Areas.CAM.Controllers
                 string.Format(Loc.T("CamUploadDoneMain"), copied) +
                 (rejected > 0 ? string.Format(Loc.T("CamUploadRejectedSuffix"), rejected) : "") +
                 (skipped > 0 ? string.Format(Loc.T("CamUploadSkippedSuffix"), skipped) : "") + ".";
+            if (duplicates.Count > 0) TempData["WarningMessage"] = string.Join("\n", duplicates);
             if (firstUploadedName != null) TempData["ScrollToFile"] = firstUploadedName;
             return BackToWorkbench();
         }
