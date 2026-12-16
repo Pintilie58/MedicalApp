@@ -32,7 +32,8 @@ namespace MedicalApp.Services
             ClinicPatient patient,
             bool hasInterpretation,
             bool hasCompareReport,
-            string? originalFileName)
+            string? originalFileName,
+            string? attachmentsHtml = null)
         {
             // All user-supplied strings get HTML-encoded BEFORE they enter
             // the format templates. The templates themselves contain trusted
@@ -48,7 +49,7 @@ namespace MedicalApp.Services
             if (hasCompareReport)        attachmentsKey = "CamEmailAttachmentsThree";
             else if (hasInterpretation)  attachmentsKey = "CamEmailAttachmentsTwo";
             else                         attachmentsKey = "CamEmailAttachmentsOne";
-            string attachmentsLine = string.Format(Loc.T(attachmentsKey), origFile);
+            string attachmentsLine = attachmentsHtml ?? string.Format(Loc.T(attachmentsKey), origFile);
 
             string headerEyebrow = Loc.T("CamEmailHeaderEyebrow");
             string greeting      = string.Format(Loc.T("CamEmailGreeting"), patientName);

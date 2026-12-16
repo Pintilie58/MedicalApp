@@ -3,6 +3,7 @@ using MedicalApp.Models;
 using MedicalApp.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace MedicalApp.Areas.CAM.Controllers
 {
@@ -14,10 +15,12 @@ namespace MedicalApp.Areas.CAM.Controllers
     public class PatientsController : Controller
     {
         private readonly AppDbContext _db;
+        private readonly ILogger<PatientsController> _logger;
 
-        public PatientsController(AppDbContext db)
+        public PatientsController(AppDbContext db, ILogger<PatientsController> logger)
         {
             _db = db;
+            _logger = logger;
         }
 
         private string? CurrentEmail => HttpContext.Session.GetString("UserEmail");
@@ -116,5 +119,112 @@ namespace MedicalApp.Areas.CAM.Controllers
                 Loc.T("OkPatientDeleted"), patient.Name, analyses.Count);
             return RedirectToAction(nameof(Index));
         }
-    }
+            // ----- "Analize" window: one patient's analyses (this clinic only) -----
+        private async Task<(Clinic? clinic, ClinicPatient? patient)> OwnPatientAsync(int id)
+        {
+            if (string.IsNullOrEmpty(CurrentEmail)) return (null, null);
+            var clinic = await _db.Clinics.AsNoTracking().FirstOrDefaultAsync(c => c.UserEmail == CurrentEmail);
+            if (clinic == null) return (null, null);
+            var patient = await _db.ClinicPatients.AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id && p.ClinicId == clinic.Id);
+            return (clinic, patient);
+        }
+
+        private Task<List<ClinicAnalysis>> SelectedAsync(Clinic clinic, ClinicPatient patient, int[] ids) =>
+            _db.ClinicAnalyses.Where(a => a.ClinicId == clinic.Id && a.PatientId == patient.Id && ids.Contains(a.Id))
+                .ToListAsync();
+
+        [HttpGet]
+        public async Task<IActionResult> Analyses(int id)
+        {
+            var (clinic, patient) = await OwnPatientAsync(id);
+            if (clinic == null) return Unauthorized();
+            if (patient == null) return NotFound();
+            var items = await _db.ClinicAnalyses.AsNoTracking()
+                .Where(a => a.ClinicId == clinic.Id && a.PatientId == patient.Id)
+                .OrderByDescending(a => a.SamplingDate ?? a.ProcessedAt)
+                .Select(a => new { id = a.Id, file = a.OriginalFileName, sampling = a.SamplingDate, processed = a.ProcessedAt })
+                .ToListAsync();
+            return Json(new
+            {
+                name = patient.Name,
+                email = patient.Email,
+                items = items.Select(a => new
+                {
+                    a.id, a.file,
+                    sampling = a.sampling?.ToString("dd.MM.yyyy"),
+                    processed = a.processed.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                })
+            });
+        }
+
+        // Re-sends the saved interpretations (no AI call, no credits) in ONE e-mail to the patient.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendAnalyses(int id, int[] ids,
+            [FromServices] PdfReportGenerator pdfGen, [FromServices] CamComparePdfGenerator compareGen,
+            [FromServices] IEmailService email)
+        {
+            var (clinic, patient) = await OwnPatientAsync(id);
+            if (clinic == null) return Unauthorized();
+            if (patient == null) return NotFound();
+            var selected = await SelectedAsync(clinic, patient, ids ?? Array.Empty<int>());
+            if (selected.Count == 0) return BadRequest(new { ok = false, error = Loc.T("ErrNoFileSelected") });
+
+            try
+            {
+                var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var attachments = new List<(byte[] Bytes, string FileName, string MimeType)>();
+                var names = new List<string>();
+                foreach (var a in selected.OrderBy(a => a.SamplingDate ?? a.ProcessedAt))
+                {
+                    if (string.IsNullOrWhiteSpace(a.RawJsonResult)) continue;
+                    var result = JsonSerializer.Deserialize<InterpretationResult>(a.RawJsonResult, opts);
+                    if (result == null) continue;
+                    var baseName = string.Concat(Path.GetFileNameWithoutExtension(a.OriginalFileName)
+                        .Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+                    var fileName = $"Interpretare_{baseName}.pdf";
+                    if (attachments.Any(x => x.FileName == fileName)) fileName = $"Interpretare_{baseName}_{a.Id}.pdf";
+                    attachments.Add((pdfGen.Generate(result, LocalizedLabels.ForCurrentUi()), fileName, "application/pdf"));
+                    names.Add(fileName);
+                }
+                if (attachments.Count == 0) return BadRequest(new { ok = false, error = Loc.T("CamPaNothingToSend") });
+
+                var compare = selected.Count >= 2 ? compareGen.GenerateIfPossible(clinic, patient, selected) : null;
+                if (compare != null) attachments.Add((compare, "Raport_Comparatie.pdf", "application/pdf"));
+
+                var line = string.Format(Loc.T("CamEmailResendLine"), attachments.Count,
+                    string.Join(", ", names.Select(n => "<em>" + System.Net.WebUtility.HtmlEncode(n) + "</em>")))
+                    + (compare != null ? Loc.T("CamEmailResendCompare") : "") + ".";
+                var html = CamPatientEmailBuilder.BuildHtml(clinic, patient, true, compare != null, null, line);
+                await email.SendEmailWithAttachmentsAsync(patient.Email, CamPatientEmailBuilder.BuildSubject(clinic), html, attachments);
+                _logger.LogInformation("CAM resend: clinic {Clinic} patient {Patient} — {Count} interpretations, compare={Compare}",
+                    clinic.Id, patient.Id, names.Count, compare != null);
+                return Json(new
+                {
+                    ok = true,
+                    message = string.Format(Loc.T("CamPaSent"), patient.Email, names.Count) + (compare != null ? Loc.T("CamPaSentCompare") : "") + "."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "CAM resend failed for patient {Patient}", patient.Id);
+                return StatusCode(500, new { ok = false, error = string.Format(Loc.T("CamPaError"), ex.Message) });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAnalyses(int id, int[] ids)
+        {
+            var (clinic, patient) = await OwnPatientAsync(id);
+            if (clinic == null) return Unauthorized();
+            if (patient == null) return NotFound();
+            var selected = await SelectedAsync(clinic, patient, ids ?? Array.Empty<int>());
+            if (selected.Count == 0) return BadRequest(new { ok = false, error = Loc.T("ErrNoFileSelected") });
+            _db.ClinicAnalyses.RemoveRange(selected);
+            await _db.SaveChangesAsync();
+            return Json(new { ok = true, message = string.Format(Loc.T("CamPaDeleted"), selected.Count) });
+        }
+}
 }

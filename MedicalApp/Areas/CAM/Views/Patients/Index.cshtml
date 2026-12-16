@@ -71,7 +71,7 @@
                         <th>@Loc.T("CamPatientsColEmail")</th>
                         <th class="text-center">@Loc.T("CamPatientsColAnalyses")</th>
                         <th>@Loc.T("CamPatientsColAdded")</th>
-                        <th class="text-end" style="width: 130px;">&nbsp;</th>
+                        <th class="text-end" style="width: 240px;">&nbsp;</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,7 +84,11 @@
                                 <span class="badge bg-light text-dark border">@p.AnalysesCount</span>
                             </td>
                             <td class="small text-muted">@p.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1 js-pa-open"
+                                        data-id="@p.Id" data-testid="cam-patient-analyses-@p.Id">
+                                    &#128196; @Loc.T("CamPatientsAnalysesBtn")
+                                </button>
                                 <form asp-action="Delete" method="post" class="d-inline js-confirm-form"
                                       data-confirm-title="@Loc.T("CamPatientsDeleteTitle")"
                                       data-confirm-body="@string.Format(Loc.T("CamPatientsDeleteConfirmBody"), p.Name, p.AnalysesCount)"
@@ -109,3 +113,134 @@
 </div>
 
 <partial name="_ConfirmDialog" />
+
+<div class="modal fade" id="paModal" tabindex="-1" aria-hidden="true" data-testid="cam-pa-modal">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold" id="paTitle" data-testid="cam-pa-title"></h5>
+                    <div class="small text-muted" id="paEmail" data-testid="cam-pa-email"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Loc.T("CamPaClose")"></button>
+            </div>
+            <div class="modal-body">
+                @Html.AntiForgeryToken()
+                <div id="paMsg" class="alert d-none" data-testid="cam-pa-message"></div>
+                <div id="paLoading" class="text-muted small" data-testid="cam-pa-loading">@Loc.T("CamPaLoading")</div>
+                <div id="paEmpty" class="alert alert-info d-none" data-testid="cam-pa-empty">@Loc.T("CamPaEmpty")</div>
+                <div class="table-responsive d-none" id="paTableWrap">
+                    <table class="table table-sm table-hover align-middle mb-2" data-testid="cam-pa-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width:70px;">@Loc.T("HistoryThSelect")</th>
+                                <th>@Loc.T("CamPaColFile")</th>
+                                <th>@Loc.T("CamPaColSampling")</th>
+                                <th>@Loc.T("CamPaColProcessed")</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paBody"></tbody>
+                    </table>
+                </div>
+                <div class="form-text">@Loc.T("CamPaFreeNote")</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger me-auto" id="paDelete" disabled data-testid="cam-pa-delete">&#128465; @Loc.T("CamPaDeleteBtn")</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-testid="cam-pa-close">@Loc.T("CamPaClose")</button>
+                <button type="button" class="btn btn-primary" id="paSend" disabled data-testid="cam-pa-send">&#9993; @Loc.T("CamPaSendBtn")</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #paBody .form-check-input { width: 1.6rem; height: 1.6rem; border: 2px solid #2E7D4F; cursor: pointer; margin: 0; }
+    #paBody .form-check-input:checked { background-color: #2E7D4F; border-color: #2E7D4F; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var T = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        title = Loc.T("CamPaTitle"), sendConfirm = Loc.T("CamPaSendConfirm"), delConfirm = Loc.T("CamPaDeleteConfirm"),
+        error = Loc.T("CamPaError"), loading = Loc.T("CamPaLoading"),
+        listUrl = Url.Action("Analyses"), sendUrl = Url.Action("ResendAnalyses"), delUrl = Url.Action("DeleteAnalyses") }));
+    var modalEl = document.getElementById('paModal');
+    var modal = new bootstrap.Modal(modalEl);
+    var body = document.getElementById('paBody'), msg = document.getElementById('paMsg');
+    var sendBtn = document.getElementById('paSend'), delBtn = document.getElementById('paDelete');
+    var current = null, changed = false;
+
+    function show(kind, text) { msg.className = 'alert alert-' + kind; msg.textContent = text; }
+    function selectedIds() { return Array.prototype.map.call(body.querySelectorAll('input:checked'), function (c) { return c.value; }); }
+    function refreshButtons() { var n = selectedIds().length; sendBtn.disabled = n === 0; delBtn.disabled = n === 0; }
+
+    function load(id) {
+        current = { id: id }; body.textContent = ''; msg.className = 'alert d-none';
+        document.getElementById('paLoading').classList.remove('d-none');
+        document.getElementById('paEmpty').classList.add('d-none');
+        document.getElementById('paTableWrap').classList.add('d-none');
+        refreshButtons();
+        fetch(T.listUrl + '?id=' + id, { credentials: 'same-origin' })
+            .then(function (r) { if (r.status === 401) { location.href = '/'; throw 0; } return r.json(); })
+            .then(function (d) {
+                current.email = d.email;
+                document.getElementById('paTitle').textContent = T.title.replace('{0}', d.name);
+                document.getElementById('paEmail').textContent = d.email;
+                document.getElementById('paLoading').classList.add('d-none');
+                if (!d.items.length) { document.getElementById('paEmpty').classList.remove('d-none'); return; }
+                document.getElementById('paTableWrap').classList.remove('d-none');
+                d.items.forEach(function (a) {
+                    var tr = document.createElement('tr');
+                    tr.setAttribute('data-testid', 'cam-pa-row-' + a.id);
+                    var c = document.createElement('td'); c.className = 'text-center';
+                    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'form-check-input'; cb.value = a.id;
+                    cb.setAttribute('data-testid', 'cam-pa-check-' + a.id);
+                    cb.addEventListener('change', refreshButtons);
+                    c.appendChild(cb); tr.appendChild(c);
+                    [a.file, a.sampling || '—', a.processed].forEach(function (v, i) {
+                        var td = document.createElement('td'); td.textContent = v;
+                        if (i === 0) td.className = 'text-break'; else td.className = 'small text-nowrap';
+                        tr.appendChild(td);
+                    });
+                    tr.addEventListener('click', function (e) { if (e.target !== cb) { cb.checked = !cb.checked; refreshButtons(); } });
+                    body.appendChild(tr);
+                });
+            })
+            .catch(function (e) { if (e !== 0) show('danger', T.error.replace('{0}', '')); });
+    }
+
+    function post(url, confirmText) {
+        var ids = selectedIds();
+        if (!ids.length || !window.confirm(confirmText.replace('{0}', ids.length).replace('{1}', current.email || ''))) return;
+        var fd = new FormData();
+        fd.append('id', current.id);
+        ids.forEach(function (x) { fd.append('ids', x); });
+        fd.append('__RequestVerificationToken', modalEl.querySelector('input[name="__RequestVerificationToken"]').value);
+        sendBtn.disabled = delBtn.disabled = true;
+        show('secondary', T.loading);
+        return fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+            .then(function (d) {
+                show(d.ok ? 'success' : 'danger', d.ok ? d.message : (d.error || T.error.replace('{0}', '')));
+                refreshButtons();
+                return d;
+            });
+    }
+
+    document.querySelectorAll('.js-pa-open').forEach(function (b) {
+        b.addEventListener('click', function () { load(b.getAttribute('data-id')); modal.show(); });
+    });
+    sendBtn.addEventListener('click', function () { post(T.sendUrl, T.sendConfirm); });
+    delBtn.addEventListener('click', function () {
+        var p = post(T.delUrl, T.delConfirm);
+        if (p) p.then(function (d) {
+            if (!d.ok) return;
+            changed = true;
+            body.querySelectorAll('input:checked').forEach(function (c) { c.closest('tr').remove(); });
+            if (!body.children.length) { document.getElementById('paTableWrap').classList.add('d-none'); document.getElementById('paEmpty').classList.remove('d-none'); }
+            refreshButtons();
+        });
+    });
+    modalEl.addEventListener('hidden.bs.modal', function () { if (changed) location.reload(); });
+});
+</script>
