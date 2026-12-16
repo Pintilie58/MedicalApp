@@ -143,6 +143,11 @@
                     </table>
                 </div>
                 <div class="form-text">@Loc.T("CamPaFreeNote")</div>
+                <div id="paConfirm" class="alert alert-warning d-none mt-3 mb-0" data-testid="cam-pa-confirm">
+                    <div id="paConfirmText" class="fw-semibold mb-2" data-testid="cam-pa-confirm-text"></div>
+                    <button type="button" class="btn btn-sm btn-warning me-2" id="paConfirmYes" data-testid="cam-pa-confirm-yes">@Loc.T("CamPaYes")</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="paConfirmNo" data-testid="cam-pa-confirm-no">@Loc.T("CamPaCancel")</button>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-danger me-auto" id="paDelete" disabled data-testid="cam-pa-delete">&#128465; @Loc.T("CamPaDeleteBtn")</button>
@@ -172,10 +177,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function show(kind, text) { msg.className = 'alert alert-' + kind; msg.textContent = text; }
     function selectedIds() { return Array.prototype.map.call(body.querySelectorAll('input:checked'), function (c) { return c.value; }); }
-    function refreshButtons() { var n = selectedIds().length; sendBtn.disabled = n === 0; delBtn.disabled = n === 0; }
+    function refreshButtons() {
+        var n = selectedIds().length, asking = !document.getElementById('paConfirm').classList.contains('d-none');
+        sendBtn.disabled = delBtn.disabled = n === 0 || asking;
+    }
 
     function load(id) {
         current = { id: id }; body.textContent = ''; msg.className = 'alert d-none';
+        confirmBox.classList.add('d-none'); pending = null;
         document.getElementById('paLoading').classList.remove('d-none');
         document.getElementById('paEmpty').classList.add('d-none');
         document.getElementById('paTableWrap').classList.add('d-none');
@@ -209,9 +218,22 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(function (e) { if (e !== 0) show('danger', T.error.replace('{0}', '')); });
     }
 
-    function post(url, confirmText) {
+    var confirmBox = document.getElementById('paConfirm'), pending = null;
+    function ask(confirmText, action) {
+        var n = selectedIds().length;
+        if (!n) return;
+        document.getElementById('paConfirmText').textContent = confirmText.replace('{0}', n).replace('{1}', current.email || '');
+        confirmBox.classList.remove('d-none');
+        pending = action;
+        sendBtn.disabled = delBtn.disabled = true;
+    }
+    function closeAsk() { confirmBox.classList.add('d-none'); pending = null; refreshButtons(); }
+    document.getElementById('paConfirmNo').addEventListener('click', closeAsk);
+    document.getElementById('paConfirmYes').addEventListener('click', function () { var a = pending; closeAsk(); if (a) a(); });
+
+    function post(url) {
         var ids = selectedIds();
-        if (!ids.length || !window.confirm(confirmText.replace('{0}', ids.length).replace('{1}', current.email || ''))) return;
+        if (!ids.length) return;
         var fd = new FormData();
         fd.append('id', current.id);
         ids.forEach(function (x) { fd.append('ids', x); });
@@ -230,9 +252,9 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.js-pa-open').forEach(function (b) {
         b.addEventListener('click', function () { load(b.getAttribute('data-id')); modal.show(); });
     });
-    sendBtn.addEventListener('click', function () { post(T.sendUrl, T.sendConfirm); });
-    delBtn.addEventListener('click', function () {
-        var p = post(T.delUrl, T.delConfirm);
+    sendBtn.addEventListener('click', function () { ask(T.sendConfirm, function () { post(T.sendUrl); }); });
+    delBtn.addEventListener('click', function () { ask(T.delConfirm, function () {
+        var p = post(T.delUrl);
         if (p) p.then(function (d) {
             if (!d.ok) return;
             changed = true;
@@ -240,7 +262,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!body.children.length) { document.getElementById('paTableWrap').classList.add('d-none'); document.getElementById('paEmpty').classList.remove('d-none'); }
             refreshButtons();
         });
-    });
+    }); });
     modalEl.addEventListener('hidden.bs.modal', function () { if (changed) location.reload(); });
 });
 </script>
