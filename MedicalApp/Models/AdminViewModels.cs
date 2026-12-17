@@ -13,10 +13,15 @@ namespace MedicalApp.Models
         [StringLength(10000)]
         public string HtmlBody { get; set; } = string.Empty;
 
-        /// <summary>all | paying | with_credits | registered_last_30_days | blocked</summary>
+        /// <summary>all | paying | with_credits | registered_last_30_days | blocked | selected</summary>
         public string Filter { get; set; } = "all";
 
         public int RecipientsCount { get; set; }
+
+        /// <summary>Filter "selected": e-mails ticked in the user list.</summary>
+        public List<string> SelectedEmails { get; set; } = new();
+
+        public List<Microsoft.AspNetCore.Http.IFormFile> Attachments { get; set; } = new();
     }
 
     /// <summary>ViewModel for the admin create/edit promo code form.</summary>

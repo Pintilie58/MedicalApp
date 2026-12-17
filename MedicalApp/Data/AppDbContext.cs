@@ -23,6 +23,7 @@ namespace MedicalApp.Data
         public DbSet<LoincVocabularySnapshot> LoincVocabulary { get; set; } = null!;
         public DbSet<InterpretationJobRecord> InterpretationJobs { get; set; } = null!;
         public DbSet<BulkEmailJob> BulkEmailJobs { get; set; } = null!;
+        public DbSet<BulkEmailAttachment> BulkEmailAttachments { get; set; } = null!;
         public DbSet<ClinicBatchClaim> ClinicBatchClaims { get; set; } = null!;
         public DbSet<AiUsageLog> AiUsageLogs { get; set; } = null!;
 
@@ -265,6 +266,11 @@ namespace MedicalApp.Data
                 // The worker looks for "what can I claim?" — status first.
                 entity.HasIndex(j => new { j.Status, j.CreatedAt })
                       .HasDatabaseName("IX_BulkEmailJobs_Status_CreatedAt");
+            });
+            modelBuilder.Entity<BulkEmailAttachment>(entity =>
+            {
+                entity.ToTable("BulkEmailAttachments");
+                entity.HasIndex(a => a.JobId);
             });
 
             // ===== AI usage log (separate from InterpretationHistories) =====

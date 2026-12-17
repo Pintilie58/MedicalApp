@@ -21,7 +21,7 @@ namespace MedicalApp.Models
         [StringLength(200)]
         public string CreatedBy { get; set; } = string.Empty;
 
-        /// <summary>all | paying | with_credits | registered_last_30_days | blocked</summary>
+        /// <summary>all | paying | with_credits | registered_last_30_days | blocked | selected</summary>
         [Required]
         [StringLength(40)]
         public string Filter { get; set; } = "all";
@@ -63,7 +63,30 @@ namespace MedicalApp.Models
 
         public int Attempts { get; set; }
 
+        /// <summary>Filter "selected": the e-mails ticked by the admin, one per line.</summary>
+        public string? SelectedEmails { get; set; }
+
         [Timestamp]
         public byte[]? RowVersion { get; set; }
+    }
+
+    /// <summary>A file attached to every e-mail of one bulk job.</summary>
+    public class BulkEmailAttachment
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int JobId { get; set; }
+
+        [Required]
+        [StringLength(200)]
+        public string FileName { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(100)]
+        public string ContentType { get; set; } = "application/octet-stream";
+
+        [Required]
+        public byte[] Content { get; set; } = Array.Empty<byte>();
     }
 }

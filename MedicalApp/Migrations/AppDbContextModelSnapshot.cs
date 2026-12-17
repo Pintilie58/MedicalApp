@@ -165,6 +165,38 @@ namespace MedicalApp.Migrations
                     b.ToTable("AiUsageLogs", (string)null);
                 });
 
+            modelBuilder.Entity("MedicalApp.Models.BulkEmailAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("JobId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId");
+
+                    b.ToTable("BulkEmailAttachments", (string)null);
+                });
+
             modelBuilder.Entity("MedicalApp.Models.BulkEmailJob", b =>
                 {
                     b.Property<int>("Id")
@@ -217,6 +249,9 @@ namespace MedicalApp.Migrations
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<string>("SelectedEmails")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Sent")
                         .HasColumnType("int");

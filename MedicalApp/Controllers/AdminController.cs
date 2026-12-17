@@ -1201,13 +1201,14 @@ namespace MedicalApp.Controllers
         [HttpGet]
         public async Task<IActionResult> SendEmail(string filter = "all")
         {
-            var recipients = await ResolveRecipients(filter);
+            var recipients = await ResolveRecipients(filter, null);
             // Recent jobs, so the admin can watch a send that is still running
             // in the background instead of staring at a spinning request.
             ViewBag.RecentJobs = await _db.BulkEmailJobs.AsNoTracking()
                 .OrderByDescending(j => j.CreatedAt)
                 .Take(5)
                 .ToListAsync();
+            if (filter == "selected") ViewBag.AllUsers = await PickableUsersAsync();
             return View(new BulkEmailViewModel
             {
                 Filter = filter,
@@ -1215,24 +1216,44 @@ namespace MedicalApp.Controllers
             });
         }
 
+        private Task<List<Tuple<string, string, bool, DateTime>>> PickableUsersAsync() =>
+            _db.Users.AsNoTracking().OrderBy(u => u.Email)
+                .Select(u => new Tuple<string, string, bool, DateTime>(u.Email, u.UserType, u.IsBlocked, u.DataC))
+                .ToListAsync();
+
+        private static readonly string[] BulkAllowedExt =
+            { ".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt" };
+        private const int BulkMaxFiles = 5;
+        private const long BulkMaxTotalBytes = 10L * 1024 * 1024;
+
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequestSizeLimit(12L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 12L * 1024 * 1024)]
         public async Task<IActionResult> SendEmail(BulkEmailViewModel model)
         {
-            if (!ModelState.IsValid)
+            var selectedLines = string.Join("\n", model.SelectedEmails ?? new());
+            async Task<IActionResult> Back(string? error)
             {
-                model.RecipientsCount = (await ResolveRecipients(model.Filter)).Count;
+                if (error != null) TempData["ErrorMessage"] = error;
+                model.RecipientsCount = (await ResolveRecipients(model.Filter, selectedLines)).Count;
+                ViewBag.RecentJobs = await _db.BulkEmailJobs.AsNoTracking().OrderByDescending(j => j.CreatedAt).Take(5).ToListAsync();
+                if (model.Filter == "selected") ViewBag.AllUsers = await PickableUsersAsync();
                 return View(model);
             }
 
-            var recipients = await ResolveRecipients(model.Filter);
+            if (!ModelState.IsValid) return await Back(null);
+
+            var files = (model.Attachments ?? new()).Where(f => f != null && f.Length > 0).ToList();
+            if (files.Count > BulkMaxFiles) return await Back($"At most {BulkMaxFiles} attachments.");
+            if (files.Sum(f => f.Length) > BulkMaxTotalBytes) return await Back("Attachments are larger than 10 MB in total.");
+            var badFile = files.FirstOrDefault(f => !BulkAllowedExt.Contains(Path.GetExtension(f.FileName).ToLowerInvariant()));
+            if (badFile != null) return await Back($"File type not allowed: {Path.GetFileName(badFile.FileName)}");
+
+            var recipients = await ResolveRecipients(model.Filter, selectedLines);
             model.RecipientsCount = recipients.Count;
-
             if (recipients.Count == 0)
-            {
-                TempData["ErrorMessage"] = "No recipients match the selected filter.";
-                return View(model);
-            }
+                return await Back(model.Filter == "selected" ? "Tick at least one user." : "No recipients match the selected filter.");
 
             // June 2026: the sending loop used to live right here. With a few
             // hundred recipients the request passed Azure's 230-second limit and
@@ -1243,37 +1264,41 @@ namespace MedicalApp.Controllers
             {
                 CreatedBy = HttpContext.Session.GetString("UserEmail") ?? "admin",
                 Filter = model.Filter,
+                SelectedEmails = model.Filter == "selected" ? string.Join("\n", recipients) : null,
                 Subject = model.Subject,
                 HtmlBody = model.HtmlBody,
                 Total = recipients.Count,
-                Status = "queued"
+                // Not claimable until the attachments are stored with it.
+                Status = files.Count > 0 ? "draft" : "queued"
             };
             _db.BulkEmailJobs.Add(job);
             await _db.SaveChangesAsync();
+            if (files.Count > 0)
+            {
+                foreach (var f in files)
+                {
+                    using var ms = new MemoryStream();
+                    await f.CopyToAsync(ms);
+                    _db.BulkEmailAttachments.Add(new BulkEmailAttachment
+                    {
+                        JobId = job.Id,
+                        FileName = Path.GetFileName(f.FileName),
+                        ContentType = string.IsNullOrWhiteSpace(f.ContentType) ? "application/octet-stream" : f.ContentType,
+                        Content = ms.ToArray()
+                    });
+                }
+                job.Status = "queued";
+                await _db.SaveChangesAsync();
+            }
 
             TempData["SuccessMessage"] =
-                $"Queued: the email will be sent to {recipients.Count} users in the background. " +
-                "Progress is shown below.";
-            return RedirectToAction(nameof(SendEmail), new { filter = model.Filter });
+                $"Queued: the email will be sent to {recipients.Count} users in the background" +
+                (files.Count > 0 ? $" with {files.Count} attachment(s)" : "") + ". Progress is shown below.";
+            return RedirectToAction(nameof(SendEmail), new { filter = model.Filter == "selected" ? "all" : model.Filter });
         }
 
-
-        private async Task<List<string>> ResolveRecipients(string filter)
-        {
-            var now = DateTime.UtcNow;
-            IQueryable<User> q = _db.Users.Where(u => !u.IsBlocked);
-
-            q = filter switch
-            {
-                "paying" => q.Where(u => u.TotalPaid > 0),
-                "with_credits" => q.Where(u => u.CreditRest > 0),
-                "registered_last_30_days" => q.Where(u => u.DataC >= now.AddDays(-30)),
-                "blocked" => _db.Users.Where(u => u.IsBlocked),
-                _ => q
-            };
-
-            return await q.Select(u => u.Email).ToListAsync();
-        }
+        private Task<List<string>> ResolveRecipients(string filter, string? selectedLines) =>
+            BulkEmailWorker.ResolveRecipientsAsync(_db, filter, HttpContext.RequestAborted, selectedLines);
 
         // =====================================================================
         //  Discounts (Reduceri) — per-module discount level / purchase kill-switch

@@ -7,8 +7,11 @@
         ("paying",                  "Only paying users"),
         ("with_credits",            "Users with credits remaining"),
         ("registered_last_30_days", "Registered last 30 days"),
-        ("blocked",                 "Blocked users only")
+        ("blocked",                 "Blocked users only"),
+        ("selected",                "Select")
     };
+    var allUsers = ViewBag.AllUsers as List<Tuple<string, string, bool, DateTime>>;
+    var picked = new HashSet<string>(Model.SelectedEmails ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 }
 
 <div class="container py-4">
@@ -32,7 +35,7 @@
 
     <div class="card shadow-sm">
         <div class="card-body">
-            <form asp-action="SendEmail" method="post">
+            <form asp-action="SendEmail" method="post" enctype="multipart/form-data" data-testid="bulk-email-form">
                 @Html.AntiForgeryToken()
 
                 <div class="mb-3">
@@ -41,12 +44,48 @@
                         @foreach (var f in filters)
                         {
                             <a class="btn btn-sm @(Model.Filter == f.Item1 ? "btn-primary" : "btn-outline-primary")"
-                               asp-action="SendEmail" asp-route-filter="@f.Item1">@f.Item2</a>
+                               asp-action="SendEmail" asp-route-filter="@f.Item1" data-testid="bulk-filter-@f.Item1">
+                                @if (f.Item1 == "selected") { <i class="bi bi-check2-square"></i> }
+                                @f.Item2
+                            </a>
                         }
                     </div>
                     <input type="hidden" asp-for="Filter" />
+                    @if (Model.Filter == "selected" && allUsers != null)
+                    {
+                        <div class="border rounded mt-3 p-2" data-testid="bulk-user-picker">
+                            <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                                <input type="search" id="bulkSearch" class="form-control form-control-sm" style="max-width:280px"
+                                       placeholder="Search e-mail…" data-testid="bulk-user-search" />
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="bulkAll" data-testid="bulk-select-visible">Tick all visible</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="bulkNone" data-testid="bulk-select-none">Untick all</button>
+                            </div>
+                            <div style="max-height:320px;overflow:auto">
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead class="table-light" style="position:sticky;top:0">
+                                        <tr><th style="width:60px" class="text-center">Select</th><th>E-mail</th><th>Type</th><th>Registered</th></tr>
+                                    </thead>
+                                    <tbody id="bulkRows">
+                                        @foreach (var u in allUsers)
+                                        {
+                                            <tr data-email="@u.Item1.ToLowerInvariant()">
+                                                <td class="text-center">
+                                                    <input type="checkbox" class="form-check-input bulk-pick" name="SelectedEmails" value="@u.Item1"
+                                                           style="width:1.4rem;height:1.4rem;border:2px solid #2E7D4F;cursor:pointer"
+                                                           @(picked.Contains(u.Item1) ? "checked" : null) data-testid="bulk-pick-@u.Item1" />
+                                                </td>
+                                                <td class="small">@u.Item1 @if (u.Item3) { <span class="badge bg-danger ms-1">blocked</span> }</td>
+                                                <td class="small text-muted">@u.Item2</td>
+                                                <td class="small text-muted">@u.Item4.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
                     <div class="text-muted small mt-2">
-                        Will be sent to <strong>@Model.RecipientsCount</strong> recipients.
+                        Will be sent to <strong id="bulkCount" data-testid="bulk-recipients-count">@Model.RecipientsCount</strong> recipients.
                     </div>
                 </div>
 
@@ -66,16 +105,26 @@
                         Each email will be wrapped automatically:<br />
                         &nbsp;&nbsp;<strong>Header:</strong> <em>MyMedicalApp.NET - Intelligent interpretation of medical analyses</em><br />
                         &nbsp;&nbsp;<strong>Body:</strong> the text you write below<br />
-                        &nbsp;&nbsp;<strong>Footer:</strong> <em>Take care of your health!</em>
+                        &nbsp;&nbsp;<strong>Footer:</strong> <em>Take care of your health!</em> + link <em>www.MyMedicalApp.net</em>
                     </div>
                     <textarea asp-for="HtmlBody" rows="12" class="form-control font-monospace"
                               placeholder="&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;Your message here...&lt;/p&gt;"></textarea>
                     <span asp-validation-for="HtmlBody" class="text-danger small"></span>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="bulkInsertLink" data-testid="bulk-insert-link">
+                        <i class="bi bi-link-45deg"></i> Insert link www.MyMedicalApp.net
+                    </button>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg"
-                        onclick="return confirm('Queue email for ' + @Model.RecipientsCount + ' recipients?');">
-                    <i class="bi bi-send"></i> Send to @Model.RecipientsCount users
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" for="bulkFiles">Attachments <span class="text-muted fw-normal">(optional — max 5 files, 10 MB total; PDF, images, Office, TXT)</span></label>
+                    <input type="file" id="bulkFiles" name="Attachments" multiple class="form-control"
+                           accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" data-testid="bulk-attachments" />
+                    <div id="bulkFilesInfo" class="small mt-1" data-testid="bulk-attachments-info"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" id="bulkSend" data-testid="bulk-send"
+                        onclick="return confirm('Queue email for ' + document.getElementById('bulkCount').textContent + ' recipients?');">
+                    <i class="bi bi-send"></i> Send to <span id="bulkCountBtn">@Model.RecipientsCount</span> users
                 </button>
             </form>
 
@@ -145,3 +194,45 @@
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    var count = document.getElementById('bulkCount'), countBtn = document.getElementById('bulkCountBtn');
+    var rows = document.getElementById('bulkRows');
+    function recount() {
+        if (!rows) return;
+        var n = rows.querySelectorAll('.bulk-pick:checked').length;
+        count.textContent = n; countBtn.textContent = n;
+        document.getElementById('bulkSend').disabled = n === 0;
+    }
+    if (rows) {
+        rows.addEventListener('change', recount);
+        document.getElementById('bulkSearch').addEventListener('input', function () {
+            var q = this.value.trim().toLowerCase();
+            rows.querySelectorAll('tr').forEach(function (tr) { tr.style.display = tr.dataset.email.indexOf(q) >= 0 ? '' : 'none'; });
+        });
+        document.getElementById('bulkAll').addEventListener('click', function () {
+            rows.querySelectorAll('tr').forEach(function (tr) { if (tr.style.display !== 'none') tr.querySelector('.bulk-pick').checked = true; });
+            recount();
+        });
+        document.getElementById('bulkNone').addEventListener('click', function () {
+            rows.querySelectorAll('.bulk-pick').forEach(function (c) { c.checked = false; }); recount();
+        });
+        recount();
+    }
+    document.getElementById('bulkInsertLink').addEventListener('click', function () {
+        var ta = document.getElementById('HtmlBody');
+        var link = '<a href="https://mymedicalapp.net">www.MyMedicalApp.net</a>';
+        var a = ta.selectionStart || ta.value.length, b = ta.selectionEnd || a;
+        ta.value = ta.value.slice(0, a) + link + ta.value.slice(b);
+        ta.focus(); ta.selectionStart = ta.selectionEnd = a + link.length;
+    });
+    document.getElementById('bulkFiles').addEventListener('change', function () {
+        var info = document.getElementById('bulkFilesInfo'), total = 0;
+        Array.prototype.forEach.call(this.files, function (f) { total += f.size; });
+        var mb = (total / 1048576).toFixed(2), bad = this.files.length > 5 || total > 10485760;
+        info.className = 'small mt-1 ' + (bad ? 'text-danger fw-semibold' : 'text-muted');
+        info.textContent = this.files.length ? this.files.length + ' file(s), ' + mb + ' MB' + (bad ? ' — over the limit (5 files / 10 MB)' : '') : '';
+    });
+})();
+</script>

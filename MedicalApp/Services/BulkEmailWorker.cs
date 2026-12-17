@@ -84,7 +84,9 @@ namespace MedicalApp.Services
             try { await db.SaveChangesAsync(ct); }
             catch (DbUpdateConcurrencyException) { return false; }   // another instance won
 
-            var recipients = await ResolveRecipientsAsync(db, job.Filter, ct);
+            var recipients = await ResolveRecipientsAsync(db, job.Filter, ct, job.SelectedEmails);
+            var files = (await db.BulkEmailAttachments.AsNoTracking().Where(a => a.JobId == job.Id).OrderBy(a => a.Id).ToListAsync(ct))
+                .Select(a => (a.Content, a.FileName, a.ContentType)).ToList();
             job.Total = recipients.Count;
             await db.SaveChangesAsync(ct);
 
@@ -110,7 +112,10 @@ namespace MedicalApp.Services
 
                 try
                 {
-                    await email.SendEmailAsync(recipients[i], job.Subject, body);
+                    if (files.Count > 0)
+                        await email.SendEmailWithAttachmentsAsync(recipients[i], job.Subject, body, files);
+                    else
+                        await email.SendEmailAsync(recipients[i], job.Subject, body);
                     job.Sent++;
                 }
                 catch (Exception ex)
@@ -148,10 +153,15 @@ namespace MedicalApp.Services
 
         /// <summary>Same filters as the admin screen. Kept here so the worker is self-contained.</summary>
         public static async Task<List<string>> ResolveRecipientsAsync(
-            AppDbContext db, string filter, CancellationToken ct = default)
+            AppDbContext db, string filter, CancellationToken ct = default, string? selectedEmails = null)
         {
             var now = DateTime.UtcNow;
             IQueryable<User> q = db.Users.Where(u => !u.IsBlocked);
+            if (filter == "selected")
+            {
+                var picked = ParseSelected(selectedEmails);
+                q = db.Users.Where(u => picked.Contains(u.Email));
+            }
 
             q = filter switch
             {
@@ -165,6 +175,10 @@ namespace MedicalApp.Services
             return await q.OrderBy(u => u.Email).Select(u => u.Email).ToListAsync(ct);
         }
 
+        public static List<string> ParseSelected(string? lines) =>
+            (lines ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(e => e.ToLowerInvariant()).Distinct().ToList();
+
         /// <summary>Branded wrapper — identical to the one the admin screen used.</summary>
         public static string WrapHtml(string innerHtml) => $@"
 <div style=""font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;padding:0;background:#ffffff;"">
@@ -177,6 +191,7 @@ namespace MedicalApp.Services
   </div>
   <div style=""background:#f1f5fb;color:#0d47a1;padding:16px 24px;border-radius:0 0 10px 10px;text-align:center;font-size:13px;font-weight:600;border:1px solid #e9ecef;border-top:0;"">
     Take care of your health!
+    <div style=""margin-top:6px;font-weight:400;""><a href=""https://mymedicalapp.net"" style=""color:#0d47a1;text-decoration:underline;"">www.MyMedicalApp.net</a></div>
   </div>
 </div>";
     }

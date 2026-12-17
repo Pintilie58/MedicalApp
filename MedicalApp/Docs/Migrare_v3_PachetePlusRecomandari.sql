@@ -217,6 +217,46 @@ BEGIN
     VALUES (N'20261214151906_AddOverridePatientLink', N'9.0.0');
 END;
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261217233906_AddBulkEmailSelectAndAttachments'
+)
+BEGIN
+    ALTER TABLE [BulkEmailJobs] ADD [SelectedEmails] nvarchar(max) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261217233906_AddBulkEmailSelectAndAttachments'
+)
+BEGIN
+    CREATE TABLE [BulkEmailAttachments] (
+        [Id] int NOT NULL IDENTITY,
+        [JobId] int NOT NULL,
+        [FileName] nvarchar(200) NOT NULL,
+        [ContentType] nvarchar(100) NOT NULL,
+        [Content] varbinary(max) NOT NULL,
+        CONSTRAINT [PK_BulkEmailAttachments] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261217233906_AddBulkEmailSelectAndAttachments'
+)
+BEGIN
+    CREATE INDEX [IX_BulkEmailAttachments_JobId] ON [BulkEmailAttachments] ([JobId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261217233906_AddBulkEmailSelectAndAttachments'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261217233906_AddBulkEmailSelectAndAttachments', N'9.0.0');
+END;
+
 COMMIT;
 GO
 
