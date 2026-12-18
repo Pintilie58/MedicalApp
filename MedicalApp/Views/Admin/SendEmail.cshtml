@@ -183,12 +183,14 @@
             @{
                 var recentJobs = ViewBag.RecentJobs as List<MedicalApp.Models.BulkEmailJob>
                                  ?? new List<MedicalApp.Models.BulkEmailJob>();
+                var jobFiles = ViewBag.JobFiles as Dictionary<int, string> ?? new Dictionary<int, string>();
             }
             @if (recentJobs.Count > 0)
             {
                 <div class="card mt-4" data-testid="bulk-email-jobs">
                     <div class="card-header d-flex align-items-center">
                         <strong>Background sends</strong>
+                        <span class="small text-muted ms-2">(last 5 are kept; attachments are deleted right after sending)</span>
                         <a asp-action="SendEmail" asp-route-filter="@Model.Filter"
                            class="btn btn-sm btn-outline-secondary ms-auto"
                            data-testid="bulk-email-refresh">
@@ -212,7 +214,13 @@
                                 {
                                     <tr data-testid="bulk-email-job-row">
                                         <td class="small text-muted">@j.CreatedAt.ToLocalTime().ToString("dd MMM HH:mm")</td>
-                                        <td class="small">@j.Subject</td>
+                                        <td class="small">
+                                            @j.Subject
+                                            @if (jobFiles.TryGetValue(j.Id, out var fn))
+                                            {
+                                                <div class="text-muted" data-testid="bulk-job-files">&#128206; @fn</div>
+                                            }
+                                        </td>
                                         <td class="small text-muted">@j.Filter</td>
                                         <td>
                                             @if (j.Status == "running")

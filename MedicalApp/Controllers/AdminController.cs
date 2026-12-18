@@ -1158,10 +1158,7 @@ namespace MedicalApp.Controllers
             var recipients = await ResolveRecipients(filter, null);
             // Recent jobs, so the admin can watch a send that is still running
             // in the background instead of staring at a spinning request.
-            ViewBag.RecentJobs = await _db.BulkEmailJobs.AsNoTracking()
-                .OrderByDescending(j => j.CreatedAt)
-                .Take(5)
-                .ToListAsync();
+            await LoadRecentJobsAsync();
             if (filter == "selected") ViewBag.AllUsers = await PickableUsersAsync();
             return View(new BulkEmailViewModel
             {
@@ -1242,7 +1239,7 @@ namespace MedicalApp.Controllers
             {
                 if (error != null) TempData["ErrorMessage"] = error;
                 model.RecipientsCount = (await ResolveRecipients(model.Filter, selectedLines)).Count;
-                ViewBag.RecentJobs = await _db.BulkEmailJobs.AsNoTracking().OrderByDescending(j => j.CreatedAt).Take(5).ToListAsync();
+                await LoadRecentJobsAsync();
                 if (model.Filter == "selected") ViewBag.AllUsers = await PickableUsersAsync();
                 return View(model);
             }
@@ -1300,6 +1297,18 @@ namespace MedicalApp.Controllers
                 $"Queued: the email will be sent to {recipients.Count} users in the background" +
                 (files.Count > 0 ? $" with {files.Count} attachment(s)" : "") + ". Progress is shown below.";
             return RedirectToAction(nameof(SendEmail), new { filter = model.Filter == "selected" ? "all" : model.Filter });
+        }
+
+        private async Task LoadRecentJobsAsync()
+        {
+            var jobs = await _db.BulkEmailJobs.AsNoTracking()
+                .OrderByDescending(j => j.CreatedAt).ThenByDescending(j => j.Id)
+                .Take(BulkEmailWorker.KeepJobs).ToListAsync();
+            var ids = jobs.Select(j => j.Id).ToList();
+            ViewBag.RecentJobs = jobs;
+            ViewBag.JobFiles = (await _db.BulkEmailAttachments.AsNoTracking().Where(a => ids.Contains(a.JobId))
+                    .OrderBy(a => a.Id).Select(a => new { a.JobId, a.FileName }).ToListAsync())
+                .GroupBy(a => a.JobId).ToDictionary(g => g.Key, g => string.Join(", ", g.Select(x => x.FileName)));
         }
 
         private Task<List<string>> ResolveRecipients(string filter, string? selectedLines) =>

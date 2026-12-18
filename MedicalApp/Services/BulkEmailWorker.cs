@@ -148,7 +148,30 @@ namespace MedicalApp.Services
 
             _logger.LogInformation("Bulk email job {Id}: finished ({Sent} sent, {Failed} failed).",
                 job.Id, job.Sent, job.Failed);
+            await CleanupAsync(db, job.Id);
             return true;
+        }
+
+        /// <summary>Keep only the newest jobs (what the admin page shows).</summary>
+        public const int KeepJobs = 5;
+
+        /// <summary>
+        /// After a finished send: drop the file bytes (the name stays, for the list) and
+        /// delete finished jobs older than the newest 5. Queued/running jobs are never touched.
+        /// </summary>
+        public static async Task CleanupAsync(AppDbContext db, int finishedJobId)
+        {
+            await db.BulkEmailAttachments.Where(a => a.JobId == finishedJobId)
+                .ExecuteUpdateAsync(u => u.SetProperty(a => a.Content, Array.Empty<byte>()));
+
+            var keep = await db.BulkEmailJobs.OrderByDescending(j => j.CreatedAt).ThenByDescending(j => j.Id)
+                .Take(KeepJobs).Select(j => j.Id).ToListAsync();
+            var old = await db.BulkEmailJobs
+                .Where(j => !keep.Contains(j.Id) && (j.FinishedAt != null || j.Status == "draft"))
+                .Select(j => j.Id).ToListAsync();
+            if (old.Count == 0) return;
+            await db.BulkEmailAttachments.Where(a => old.Contains(a.JobId)).ExecuteDeleteAsync();
+            await db.BulkEmailJobs.Where(j => old.Contains(j.Id)).ExecuteDeleteAsync();
         }
 
         /// <summary>Same filters as the admin screen. Kept here so the worker is self-contained.</summary>
