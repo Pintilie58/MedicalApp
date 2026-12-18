@@ -10,7 +10,7 @@
         ("blocked",                 "Blocked users only"),
         ("selected",                "Select")
     };
-    var allUsers = ViewBag.AllUsers as List<Tuple<string, string, bool, DateTime>>;
+    var allUsers = ViewBag.AllUsers as List<MedicalApp.Models.UserListItem>;
     var picked = new HashSet<string>(Model.SelectedEmails ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 }
 
@@ -60,23 +60,73 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary" id="bulkAll" data-testid="bulk-select-visible">Tick all visible</button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" id="bulkNone" data-testid="bulk-select-none">Untick all</button>
                             </div>
-                            <div style="max-height:320px;overflow:auto">
+                            <div style="max-height:420px;overflow:auto">
                                 <table class="table table-sm table-hover align-middle mb-0">
-                                    <thead class="table-light" style="position:sticky;top:0">
-                                        <tr><th style="width:60px" class="text-center">Select</th><th>E-mail</th><th>Type</th><th>Registered</th></tr>
+                                    <thead class="table-light" style="position:sticky;top:0;z-index:1">
+                                        <tr>
+                                            <th style="width:60px" class="text-center">Select</th>
+                                            <th>Email</th>
+                                            <th>Type</th>
+                                            <th class="text-center">Limba</th>
+                                            <th class="text-end">Profiles</th>
+                                            <th>Registered</th>
+                                            <th>Last login</th>
+                                            <th class="text-end">Paid bought</th>
+                                            <th class="text-end">Paid consum.</th>
+                                            <th class="text-end">Paid left</th>
+                                            <th class="text-end">Bonus left</th>
+                                            <th class="text-end">Total paid</th>
+                                            <th class="text-center">Flags</th>
+                                        </tr>
                                     </thead>
                                     <tbody id="bulkRows">
-                                        @foreach (var u in allUsers)
+                                        @foreach (var item in allUsers)
                                         {
-                                            <tr data-email="@u.Item1.ToLowerInvariant()">
+                                            var u = item.User;
+                                            var isClinic = string.Equals(u.UserType, "Clinic", StringComparison.OrdinalIgnoreCase);
+                                            var isCabinet = MedicalApp.Services.AccountTypes.IsCabinet(u.UserType);
+                                            <tr data-email="@u.Email.ToLowerInvariant()" class="@(u.IsBlocked ? "table-danger" : "")">
                                                 <td class="text-center">
-                                                    <input type="checkbox" class="form-check-input bulk-pick" name="SelectedEmails" value="@u.Item1"
+                                                    <input type="checkbox" class="form-check-input bulk-pick" name="SelectedEmails" value="@u.Email"
                                                            style="width:1.4rem;height:1.4rem;border:2px solid #2E7D4F;cursor:pointer"
-                                                           @(picked.Contains(u.Item1) ? "checked" : null) data-testid="bulk-pick-@u.Item1" />
+                                                           @(picked.Contains(u.Email) ? "checked" : null) data-testid="bulk-pick-@u.Email" />
                                                 </td>
-                                                <td class="small">@u.Item1 @if (u.Item3) { <span class="badge bg-danger ms-1">blocked</span> }</td>
-                                                <td class="small text-muted">@u.Item2</td>
-                                                <td class="small text-muted">@u.Item4.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                                                <td class="small fw-semibold">@u.Email</td>
+                                                <td>
+                                                    @if (isClinic)
+                                                    {
+                                                        <span class="badge bg-warning text-dark"><i class="bi bi-hospital"></i> Clinic</span>
+                                                        @if (!string.IsNullOrWhiteSpace(item.ClinicName)) { <div class="small text-muted">@item.ClinicName</div> }
+                                                    }
+                                                    else if (isCabinet)
+                                                    {
+                                                        <span class="badge bg-success"><i class="bi bi-clipboard2-pulse"></i> Cabinet</span>
+                                                        @if (!string.IsNullOrWhiteSpace(u.CabinetName)) { <div class="small text-muted">@u.CabinetName</div> }
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-info text-dark"><i class="bi bi-person"></i> Individual</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">
+                                                    @if (!string.IsNullOrWhiteSpace(u.RegistrationLanguage))
+                                                    {
+                                                        <span class="badge bg-light text-dark border">@u.RegistrationLanguage.ToUpperInvariant()</span>
+                                                    }
+                                                    else { <span class="text-muted">&mdash;</span> }
+                                                </td>
+                                                <td class="text-end"><span class="badge bg-light text-dark border">@item.ProfilesCount</span></td>
+                                                <td class="text-nowrap small">@u.DataC.ToString("dd/MM/yyyy HH:mm")</td>
+                                                <td class="text-nowrap small">@(u.LastLoginAt?.ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
+                                                <td class="text-end small">@u.Credite</td>
+                                                <td class="text-end small">@u.CreditConsum</td>
+                                                <td class="text-end small fw-semibold">@u.CreditRest</td>
+                                                <td class="text-end small fw-semibold text-warning">@u.BonusCreditsRemaining</td>
+                                                <td class="text-end small fw-semibold text-nowrap">@u.TotalPaid.ToString("F2") €</td>
+                                                <td class="text-center">
+                                                    @if (u.IsAdmin) { <span class="badge bg-warning text-dark">admin</span> }
+                                                    @if (u.IsBlocked) { <span class="badge bg-danger">blocked</span> }
+                                                </td>
                                             </tr>
                                         }
                                     </tbody>
