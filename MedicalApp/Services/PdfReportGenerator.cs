@@ -333,7 +333,7 @@ namespace MedicalApp.Services
                     if (isFreemium)
                         col.Item().Element(e => BlurifySentenceText(e, r.Correlations!, labels));
                     else
-                        col.Item().Text(r.Correlations!).FontSize(10);
+                        col.Item().Element(e => SentenceList(e, r.Correlations!));
                 }
 
                 // Recommendations — sentence-level intercalated blur
@@ -343,7 +343,7 @@ namespace MedicalApp.Services
                     if (isFreemium)
                         col.Item().Element(e => BlurifySentenceText(e, r.Recommendations!, labels));
                     else
-                        col.Item().Text(r.Recommendations!).FontSize(10);
+                        col.Item().Element(e => SentenceList(e, r.Recommendations!));
                 }
 
                 // Doctor Questions — numbered list 1..N, intercalated blur in freemium.
@@ -843,6 +843,34 @@ namespace MedicalApp.Services
                         t.Span(" ");
                     }
                 }
+            });
+        }
+
+        // One sentence per line with a bullet and a hanging indent — easier to read than one block.
+        private static readonly Regex SentenceSplitRx = new(@"(?<=[\.\!\?;])\s+(?=[\p{Lu}0-9„""(«¿¡])", RegexOptions.Compiled);
+
+        internal static List<string> SplitSentences(string text) =>
+            Regex.Split(text.Replace("\r", ""), @"\n+")
+                .Select(l => Regex.Replace(l.Trim(), @"^[\-\*•·–]\s*", ""))
+                .Where(l => l.Length > 0)
+                .SelectMany(l => SentenceSplitRx.Split(l))
+                .Select(x => x.Trim())
+                .Where(x => x.Length > 0)
+                .ToList();
+
+        private static void SentenceList(IContainer e, string text)
+        {
+            var sentences = SplitSentences(text);
+            if (sentences.Count <= 1) { e.Text(text.Trim()).FontSize(10).LineHeight(1.3f); return; }
+            e.Column(c =>
+            {
+                c.Spacing(4);
+                foreach (var sentence in sentences)
+                    c.Item().Row(row =>
+                    {
+                        row.ConstantItem(14).PaddingLeft(2).Text("•").FontSize(10).FontColor(Colors.Grey.Darken1);
+                        row.RelativeItem().Text(sentence).FontSize(10).LineHeight(1.3f);
+                    });
             });
         }
 

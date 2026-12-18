@@ -33,6 +33,9 @@
 }
 
 <style>
+    /* Date + buttons stay at the top while the report scrolls under them. */
+    .report-toolbar-sticky { position: sticky; top: 0; z-index: 20; background: #eef1f5; padding: .6rem 0; margin-top: -.6rem;
+                             box-shadow: 0 6px 8px -8px rgba(0,0,0,.35); }
     .report-stage {
         background: linear-gradient(180deg, #eef1f5 0%, #e7ebf0 100%);
         padding: 2.5rem 0 8rem;
@@ -273,7 +276,7 @@
         <div class="row justify-content-center">
             <div class="col-xl-9 col-lg-10">
 
-                <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-3 report-toolbar-sticky" data-testid="report-screen-toolbar">
                     @if (Model.IsFreemium)
                     {
                         <span class="badge bg-warning text-dark demo-stamp" data-testid="report-screen-demo-badge">DEMO</span>

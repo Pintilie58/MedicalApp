@@ -37,7 +37,9 @@
 
     /* ---- Table (desktop): compact cells, sticky header, zebra rows ---- */
     .compare-table { table-layout: auto; font-size: .92rem; }
-    .compare-table thead th { position: sticky; top: 0; z-index: 2; font-size: .8rem; padding: .45rem .5rem; box-shadow: inset 0 -1px 0 #dee2e6; }
+    /* The horizontal-scroll wrapper would trap the sticky header; on wide screens the table fits, so let it go. */
+    @@media (min-width: 992px) { .cmp-scroll { overflow: visible; } }
+    .compare-table thead th { position: sticky; top: 0; z-index: 5; background: #f8f9fa; font-size: .8rem; padding: .45rem .5rem; box-shadow: inset 0 -1px 0 #dee2e6; }
     .compare-table thead th.cmp-th-param { width: 28%; min-width: 11rem; }
     .compare-table thead th.cmp-th-ref { width: 14%; min-width: 6.5rem; }
     .compare-table thead th.cmp-th-date { min-width: 6rem; white-space: nowrap; }
@@ -204,7 +206,7 @@
                 <span class="badge bg-warning text-dark" data-testid="compare-borderline-badge">&#8776; @string.Format(Loc.T("CompareBadgeBorderline"), Model.BorderlineCount)</span>
             </div>
 
-            <div class="table-responsive">
+            <div class="table-responsive cmp-scroll">
                 <table class="table table-hover align-middle compare-table" data-testid="compare-table"
                        data-cards-below="@(Model.Columns.Count switch { <= 2 => 576, <= 4 => 768, _ => 992 })">
                     <thead class="table-light">
