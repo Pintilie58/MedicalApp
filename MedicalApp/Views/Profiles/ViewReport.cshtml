@@ -34,6 +34,11 @@
 
 <style>
     /* Date + buttons stay at the top while the report scrolls under them. */
+    /* Summary / Correlations / Recommendations: one sentence per line, hanging indent (same as the PDF). */
+    .report-sentences { padding-left: 1.15rem; margin-bottom: .5rem; }
+    .report-sentences > li { margin-bottom: .4rem; line-height: 1.55; padding-left: .15rem; }
+    .report-sentences > li::marker { color: #6c757d; }
+    .report-sentences > li.is-locked { list-style: none; }
     .report-toolbar-sticky { position: sticky; top: 0; z-index: 20; background: #eef1f5; padding: .6rem 0; margin-top: -.6rem;
                              box-shadow: 0 6px 8px -8px rgba(0,0,0,.35); }
     .report-stage {
@@ -512,7 +517,12 @@
                     @if (!string.IsNullOrWhiteSpace(Model.Summary))
                     {
                         <div class="report-section-title">@Loc.T("SummarySection")</div>
-                        <p class="mb-0" data-testid="report-screen-summary">@Model.Summary</p>
+                        <ul class="report-sentences mb-0" data-testid="report-screen-summary">
+                            @foreach (var sentence in MedicalApp.Services.PdfReportGenerator.SplitSentences(Model.Summary))
+                            {
+                                <li>@sentence</li>
+                            }
+                        </ul>
                     }
 
                     @* ---------- Risk factors ---------- *@
@@ -746,52 +756,52 @@
                     @if (Model.Correlations.Count > 0)
                     {
                         <div class="report-section-title">@Loc.T("CorrelationsSection")</div>
-                        <div data-testid="report-screen-correlations">
+                        <ul class="report-sentences" data-testid="report-screen-correlations">
                             @foreach (var s in Model.Correlations)
                             {
                                 if (s.Locked)
                                 {
-                                    <div class="mb-2">
+                                    <li class="is-locked">
                                         <div class="locked-bar" style="width:96%"></div>
                                         <div class="locked-bar" style="width:78%"></div>
-                                    </div>
+                                    </li>
                                 }
                                 else
                                 {
-                                    <p class="mb-2">@s.Text</p>
+                                    <li>@s.Text</li>
                                 }
                             }
-                            @if (Model.Correlations.Any(x => x.Locked))
-                            {
-                                <div class="locked-note">&#128274; @lockedLabel</div>
-                            }
-                        </div>
+                        </ul>
+                        @if (Model.Correlations.Any(x => x.Locked))
+                        {
+                            <div class="locked-note">&#128274; @lockedLabel</div>
+                        }
                     }
 
                     @* ---------- Recommendations ---------- *@
                     @if (Model.Recommendations.Count > 0)
                     {
                         <div class="report-section-title">@Loc.T("RecommendationsSection")</div>
-                        <div data-testid="report-screen-recommendations">
+                        <ul class="report-sentences" data-testid="report-screen-recommendations">
                             @foreach (var s in Model.Recommendations)
                             {
                                 if (s.Locked)
                                 {
-                                    <div class="mb-2">
+                                    <li class="is-locked">
                                         <div class="locked-bar" style="width:96%"></div>
                                         <div class="locked-bar" style="width:70%"></div>
-                                    </div>
+                                    </li>
                                 }
                                 else
                                 {
-                                    <p class="mb-2">@s.Text</p>
+                                    <li>@s.Text</li>
                                 }
                             }
-                            @if (Model.Recommendations.Any(x => x.Locked))
-                            {
-                                <div class="locked-note">&#128274; @lockedLabel</div>
-                            }
-                        </div>
+                        </ul>
+                        @if (Model.Recommendations.Any(x => x.Locked))
+                        {
+                            <div class="locked-note">&#128274; @lockedLabel</div>
+                        }
                     }
 
                     @* ---------- Doctor questions ---------- *@

@@ -274,7 +274,7 @@ namespace MedicalApp.Services
                 if (!string.IsNullOrWhiteSpace(r.Summary))
                 {
                     col.Item().Element(e => Section(e, labels.Summary));
-                    col.Item().Text(r.Summary!).FontSize(10);
+                    col.Item().Element(e => SentenceList(e, r.Summary!));
                 }
 
                 // Risk Factors — list, intercalated blur in freemium
@@ -849,7 +849,7 @@ namespace MedicalApp.Services
         // One sentence per line with a bullet and a hanging indent — easier to read than one block.
         private static readonly Regex SentenceSplitRx = new(@"(?<=[\.\!\?;])\s+(?=[\p{Lu}0-9„""(«¿¡])", RegexOptions.Compiled);
 
-        internal static List<string> SplitSentences(string text) =>
+        public static List<string> SplitSentences(string text) =>
             Regex.Split(text.Replace("\r", ""), @"\n+")
                 .Select(l => Regex.Replace(l.Trim(), @"^[\-\*•·–]\s*", ""))
                 .Where(l => l.Length > 0)

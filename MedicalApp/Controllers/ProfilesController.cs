@@ -428,10 +428,7 @@ namespace MedicalApp.Controllers
         private static List<string> SplitSentences(string? text)
         {
             if (string.IsNullOrWhiteSpace(text)) return new List<string>();
-            var parts = System.Text.RegularExpressions.Regex
-                .Split(text, @"(?<=[\.\!\?])\s+")
-                .Where(s => !string.IsNullOrWhiteSpace(s))
-                .ToList();
+            var parts = PdfReportGenerator.SplitSentences(text);
             return parts.Count == 0 ? new List<string> { text } : parts;
         }
 
