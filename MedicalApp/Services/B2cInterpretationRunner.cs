@@ -461,7 +461,7 @@ namespace MedicalApp.Services
                 _logger.LogWarning(rvEx, "ReferenceRangeVerifier threw. Keeping the model's ranges.");
             }
 
-            try { if (AgeBandedRangeResolver.Resolve(result, patientCtx?.AgeYears, _logger).Count > 0) resultMutated = true; }
+            try { if (AgeBandedRangeResolver.Resolve(result, patientCtx?.AgeYears, _logger, extractedText).Count > 0) resultMutated = true; }
             catch (Exception abEx) { _logger.LogWarning(abEx, "AgeBandedRangeResolver threw. Keeping the model's ranges."); }
 
             try

@@ -277,7 +277,7 @@ namespace MedicalApp.Services
                                     .FontSize(8).FontColor(Colors.Grey.Darken2);
                                 if (ReferenceRangeDisplay.IsLong(row.ReferenceRange))
                                     PdfBranding.ReferenceNoteRow(table, (uint)colSpanTotal,
-                                        Loc.T("CamCompareColReference"), row.ReferenceRange!.Trim());
+                                        Loc.T("CamCompareColReference"), ReferenceRangeDisplay.Full(row.ReferenceRange));
                             }
                         });
 

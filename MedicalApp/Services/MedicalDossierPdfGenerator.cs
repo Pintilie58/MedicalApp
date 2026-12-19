@@ -194,7 +194,7 @@ namespace MedicalApp.Services
                                         if (refIsLong && !string.Equals(lastNote, e.ReferenceRange!.Trim(), StringComparison.Ordinal))
                                         {
                                             lastNote = e.ReferenceRange!.Trim();
-                                            PdfBranding.ReferenceNoteRow(table, 6, Loc.T("ReferenceRange"), lastNote);
+                                            PdfBranding.ReferenceNoteRow(table, 6, Loc.T("ReferenceRange"), ReferenceRangeDisplay.Full(lastNote));
                                         }
                                     }
                                 });

@@ -310,7 +310,7 @@
                             {
                                 <tr class="cmp-ref-row @zebraClass" data-testid="compare-row-ref-note">
                                     <td colspan="@(Model.Columns.Count + 2)" class="cmp-ref-full">
-                                        <span class="cmp-ref-full-label">@Loc.T("ProfileCompareHeaderReference"):</span> @row.ReferenceRange
+                                        <span class="cmp-ref-full-label">@Loc.T("ProfileCompareHeaderReference"):</span> @MedicalApp.Services.ReferenceRangeDisplay.Full(row.ReferenceRange)
                                     </td>
                                 </tr>
                             }

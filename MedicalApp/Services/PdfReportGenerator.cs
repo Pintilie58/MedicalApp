@@ -657,7 +657,7 @@ namespace MedicalApp.Services
                         .FontSize(12).Bold().FontColor(blur ? BlurBlockColor : color);
 
                     if (refIsLong)
-                        PdfBranding.ReferenceNoteRow(t, 4, labels.Reference, r.ReferenceRange!.Trim());
+                        PdfBranding.ReferenceNoteRow(t, 4, labels.Reference, ReferenceRangeDisplay.Full(r.ReferenceRange));
 
                     // Full-width detail row: explanation + LOINC line (blurred bars for
                     // locked freemium rows).

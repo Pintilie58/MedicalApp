@@ -1041,12 +1041,14 @@ with its own limit. Example (PSA total, ng/mL):
      as reference_range (""<40"" or ""<=40"" for PSA is ALWAYS WRONG).
   2. Take the patient's age (the age printed in the PDF; if missing, the CURRENT age
      from PATIENT CONTEXT). Pick the FIRST row whose age condition the patient meets.
-  3. reference_range = the LIMIT of that row, followed by "" — "" and the bracket,
-     e.g. patient 65 years  =>  reference_range = ""≤4.1 — 60–70 ani""
-          patient 38 years  =>  reference_range = ""≤1.4 — <40 ani""
-          patient 74 years  =>  reference_range = ""≤4.4 — >70 ani""
+  3. reference_range = the LIMIT of that row, "" — "", the bracket, then "" | "" and the
+     COMPLETE reference text exactly as printed (every age row AND any note the lab
+     added under it, e.g. the Free PSA recommendation), on one line:
+       patient 65 years  =>  ""≤4.1 — 60–70 ani | < 40 ani ≤1.4 ≤ 50 ani ≤2.0 ≤ 60 ani ≤3.1 ≤ 70 ani ≤4.1 >70 ani ≤4.4 Pentru dg. dif. intre hipertrofie prostatica benigna si carcinom prostata, la pacienti netratati, cu PSA total intre 4-10 ng/ml se recomanda determinare Free PSA din acelasi ser.""
+       patient 38 years  =>  ""≤1.4 — <40 ani | <the complete printed text>""
+       patient 74 years  =>  ""≤4.4 — >70 ani | <the complete printed text>""
      (limit first, then an em-dash ""—"", then the bracket; translate the word for
-     ""years"" into {LANGUAGE_NAME}).
+     ""years"" in the bracket into {LANGUAGE_NAME}; the part after "" | "" stays verbatim).
   4. If no age is available anywhere, copy the whole table into reference_range and
      say in the explanation that the exact limit depends on the patient's age.
   5. status is computed against THAT limit (1.31 vs ≤4.1 => normal; 4.6 vs ≤4.1 => high).
