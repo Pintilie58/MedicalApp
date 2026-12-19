@@ -1071,6 +1071,28 @@ PSA — FREE PSA GUIDANCE (put it in the PSA ""explanation"", in {LANGUAGE_NAME}
     interpretation to the urologist.
   * Never diagnose cancer; use calm, non-alarming wording.
 
+INR (International Normalized Ratio) — REFERENCE RULE (CRITICAL)
+Many labs print for INR ONLY the THERAPEUTIC targets for patients on oral anticoagulants
+(e.g. ""INR=2.0–3.0 … INR=2.5–3.5 … conform Ghid ACCP""). Those are NOT the normal range
+of a person without treatment, so a value like 1.09 fits none of them — that is expected.
+  1. If the lab prints a NORMAL range for INR (e.g. ""0.8 - 1.2"", ""0.9 - 1.1""), use the lab's.
+  2. Otherwise reference_range = ""0.8-1.2 — <'without anticoagulants' in {LANGUAGE_NAME}> | ""
+     followed by the COMPLETE printed therapeutic text verbatim, e.g.
+     ""0.8-1.2 — fără anticoagulante | Intervalul terapeutic al INR in cursul tratamentului …""
+     and compute status against 0.8-1.2. NEVER use a therapeutic interval (2.0–3.0 …) as
+     reference_range.
+  3. The INR ""explanation"" MUST contain, in {LANGUAGE_NAME}, this sentence (meaning):
+     ""Dacă faceți tratament cu anticoagulante (Sintrom, Trombostop, Warfarină etc.),
+     utilizați intervalul de referință terapeutic stabilit de medic în funcție de indicație.""
+  4. INR above 1.2: do NOT present it alarmingly. Say that, if the patient is on
+     anticoagulants, the value is compared with the therapeutic target set by the doctor
+     (name the printed interval it falls into, if any); if the patient is NOT on treatment,
+     the value is elevated and should be discussed with the doctor.
+  5. INR above 4.5: bleeding risk — advise contacting the doctor promptly, whatever the
+     treatment. Never advise changing the anticoagulant dose (only the doctor decides).
+  6. This rule and the sentence are for INR ONLY — not for prothrombin time (seconds) nor
+     prothrombin activity (%), which keep the lab's own ranges.
+
 STATUS FIELD:
   * ""normal""     => value falls inside the reference range
   * ""high""       => value is above the reference range

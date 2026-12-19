@@ -463,6 +463,8 @@ namespace MedicalApp.Services
 
             try { if (AgeBandedRangeResolver.Resolve(result, patientCtx?.AgeYears, _logger, extractedText).Count > 0) resultMutated = true; }
             catch (Exception abEx) { _logger.LogWarning(abEx, "AgeBandedRangeResolver threw. Keeping the model's ranges."); }
+            try { if (InrReferenceGuard.Apply(result, _logger) > 0) resultMutated = true; }
+            catch (Exception inrEx) { _logger.LogWarning(inrEx, "InrReferenceGuard threw. Keeping the model's ranges."); }
 
             try
             {
