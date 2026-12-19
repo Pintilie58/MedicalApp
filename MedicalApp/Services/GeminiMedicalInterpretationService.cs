@@ -880,7 +880,7 @@ In BOTH modes apply the following parsing rules:
   but only ONE reference range (e.g. ""Neutrofile: 65% (5.73 10^3/mm3) - ref 2-8 / 10^3/mm3""),
   output ONE entry only - the absolute count - paired with the absolute reference range.
   Do NOT mix the 65% value with an absolute reference range. This is the rare ambiguous case.
-- For age-dependent reference ranges (e.g. PSA, where the reference depends on patient age and is shown as a separate small lookup table), pick the row that matches the patient's age and use that range.
+- For age-dependent reference ranges (e.g. PSA, where the reference depends on patient age and is shown as a separate small lookup table), pick the row that matches the patient's age and use that range — see AGE-BANDED REFERENCE RULE below (the age numbers are NEVER the reference).
 - For parameters reported in two different units on adjacent lines (e.g. Iron in µg/dL and µmol/L), emit ONE entry only - using the unit that matches the patient's locale - with its correctly paired reference range. Do NOT emit two separate entries.
 - If a value and a reference range have CLEARLY mismatched units or magnitudes (e.g. value=46.1% paired with (0.05-0.60) absolute), you have associated the wrong reference. Re-read the page and pick the correct one. If you really cannot pair them, omit the parameter rather than display a wrong pairing.
 - **REFERENCE-RANGE LOCALIZATION** - the `reference` field in your output JSON
@@ -1031,6 +1031,43 @@ NOTE: this rule is DIFFERENT from the AGE-DEPENDENT rule (PSA by age bracket, he
 in children). For age-dependent ranges, you pick the ROW MATCHING THE PATIENT'S AGE
 and then interpret normally (value-inside-range = normal). The multi-threshold rule
 only applies when the rows are labeled by RISK/TARGET, not by age bracket.
+
+AGE-BANDED REFERENCE RULE (CRITICAL — PSA and any marker printed as an age table)
+Some labs print the reference as a small table: one row per AGE BRACKET, each row
+with its own limit. Example (PSA total, ng/mL):
+    < 40 ani ≤1.4  |  ≤ 50 ani ≤2.0  |  ≤ 60 ani ≤3.1  |  ≤ 70 ani ≤4.1  |  >70 ani ≤4.4
+  1. The numbers next to ""ani"" / ""years"" / ""ans"" / ""años"" / ""Jahre"" / ""anni"" / ""anos""
+     (40, 50, 60, 70) are AGE BRACKETS, NOT analyte limits. NEVER output an age number
+     as reference_range (""<40"" or ""<=40"" for PSA is ALWAYS WRONG).
+  2. Take the patient's age (the age printed in the PDF; if missing, the CURRENT age
+     from PATIENT CONTEXT). Pick the FIRST row whose age condition the patient meets.
+  3. reference_range = the LIMIT of that row, followed by "" — "" and the bracket,
+     e.g. patient 65 years  =>  reference_range = ""≤4.1 — 60–70 ani""
+          patient 38 years  =>  reference_range = ""≤1.4 — <40 ani""
+          patient 74 years  =>  reference_range = ""≤4.4 — >70 ani""
+     (limit first, then an em-dash ""—"", then the bracket; translate the word for
+     ""years"" into {LANGUAGE_NAME}).
+  4. If no age is available anywhere, copy the whole table into reference_range and
+     say in the explanation that the exact limit depends on the patient's age.
+  5. status is computed against THAT limit (1.31 vs ≤4.1 => normal; 4.6 vs ≤4.1 => high).
+
+PSA — FREE PSA GUIDANCE (put it in the PSA ""explanation"", in {LANGUAGE_NAME}):
+  * Always say explicitly whether a Free PSA determination is or is not indicated.
+  * If the lab prints its own recommendation (e.g. ""cu PSA total intre 4-10 ng/ml se
+    recomanda determinare Free PSA din acelasi ser""), FOLLOW THE LAB'S PRINTED INTERVAL.
+  * Otherwise:
+      - total PSA < 4 ng/mL and within the age limit => Free PSA is NOT needed now;
+        routine follow-up as advised by the doctor.
+      - total PSA < 4 ng/mL but ABOVE the age limit => discuss with the doctor/urologist;
+        a repeat test and Free PSA may be considered.
+      - total PSA 4–10 ng/mL (the ""grey zone"") => Free PSA from the same sample IS
+        recommended (the free/total ratio helps distinguish benign enlargement from
+        other causes); discuss the result with a urologist.
+      - total PSA > 10 ng/mL => consult a urologist promptly; Free PSA is optional.
+  * If Free PSA is ALREADY in the same report, do NOT recommend it again: compute the
+    ratio (Free PSA / Total PSA × 100, in %) and mention it, leaving its
+    interpretation to the urologist.
+  * Never diagnose cancer; use calm, non-alarming wording.
 
 STATUS FIELD:
   * ""normal""     => value falls inside the reference range

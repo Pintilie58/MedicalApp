@@ -415,6 +415,9 @@ namespace MedicalApp.Services
                 _logger.LogWarning(ex, "CAM batch {Id}: ReferenceRangeVerifier failed (keeping AI ranges)", batch.Id);
             }
 
+            try { AgeBandedRangeResolver.Resolve(result, null, _logger); }
+            catch (Exception ex) { _logger.LogWarning(ex, "CAM batch {Id}: AgeBandedRangeResolver failed (keeping AI ranges)", batch.Id); }
+
             // 3c. CAM now uses the SAME LOINC matcher as the B2C interpretation
             // path (Python service: 128 canonical anchors + semantic embeddings).
             // Without this step the Compare PDF cannot group rows by LOINC class
