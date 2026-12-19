@@ -21,6 +21,10 @@ namespace MedicalApp.Services
             @"(?:(?<a1>\d{1,3})\s*[-–]\s*(?<a2>\d{1,3})|(?<aop><=|≤|<|>=|≥|>)\s*(?<age>\d{1,3}))\s*(?<w>" + Words + @")\b\.?\s*:?\s*" + Lim,
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex AgeWordRx = new(@"\b" + Words + @"\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static string BaseName(string? parameter) => (parameter ?? "").Split('(')[0].Trim();
+
         private sealed record Row(string? AgeOp, int A1, int A2, string Word, string LimOp, string LimText, double Limit);
 
         public static List<Correction> Resolve(InterpretationResult? result, int? contextAge, ILogger? logger = null,
@@ -31,14 +35,20 @@ namespace MedicalApp.Services
             var age = ParseAge(result.PatientInfo?.Age) ?? contextAge;
             if (age is not (>= 0 and <= 120)) return fixes;
 
+            var touched = new List<(KeyResult Kr, string? Original, string Table)>();
             foreach (var kr in result.KeyResults)
             {
                 if (kr == null) continue;
                 var full = PrintedTable(kr);
                 var rows = ParseRows(full ?? (kr.AnalyteLineRaw ?? "") + " ¦ " + (kr.ReferenceRange ?? ""));
-                if (rows.Count < 2 && extractedText != null)
+                // PDF-text fallback ONLY when the model itself marked this analyte as age-banded
+                // (its reference mentions "ani"/"years"…). Otherwise a neighbour's table (PSA under
+                // CA 19-9) could be attached to the wrong analyte.
+                if (rows.Count < 2 && extractedText != null && AgeWordRx.IsMatch(kr.ReferenceRange ?? ""))
                 {
-                    full = FindInText(kr, extractedText);
+                    var others = result.KeyResults.Where(o => o != null && !ReferenceEquals(o, kr))
+                        .Select(o => BaseName(o.Parameter)).Where(n => n.Length >= 3).Distinct().ToList();
+                    full = FindInText(kr, extractedText, others);
                     rows = full == null ? rows : ParseRows(full);
                 }
                 if (rows.Count < 2) continue;
@@ -48,7 +58,26 @@ namespace MedicalApp.Services
                 var to = $"{pick.LimOp}{pick.LimText} — {Label(rows, pick)}" + (full != null ? " | " + full : "");
                 if (string.Equals(kr.ReferenceRange?.Trim(), to, StringComparison.Ordinal)) continue;
                 fixes.Add(new Correction(kr.Parameter, kr.ReferenceRange, to));
+                touched.Add((kr, kr.ReferenceRange, full ?? to));
                 kr.ReferenceRange = to;
+            }
+
+            // The same age table on two analytes means one of them got a neighbour's table:
+            // undo it on every analyte whose own reference never mentioned an age bracket.
+            foreach (var g in touched.GroupBy(t => t.Table).Where(g => g.Count() > 1))
+            {
+                // Prefer the PDF layout: the owner is the analyte whose own line starts that table.
+                var owners = extractedText == null ? new List<KeyResult>() : g.Where(t =>
+                {
+                    var others = result.KeyResults.Where(o => o != null && !ReferenceEquals(o, t.Kr))
+                        .Select(o => BaseName(o.Parameter)).Where(n => n.Length >= 3).Distinct().ToList();
+                    return FindInText(t.Kr, extractedText, others) != null;
+                }).Select(t => t.Kr).ToList();
+                foreach (var t in g.Where(t => owners.Count > 0 ? !owners.Contains(t.Kr) : !AgeWordRx.IsMatch(t.Original ?? "")))
+                {
+                    t.Kr.ReferenceRange = t.Original;
+                    fixes.RemoveAll(f => f.Parameter == t.Kr.Parameter && f.From == t.Original);
+                }
             }
 
             if (fixes.Count > 0 && logger != null)
@@ -106,37 +135,55 @@ namespace MedicalApp.Services
             return ParseRows(tail).Count >= 2 ? tail : null;
         }
 
-        // Fallback: the analyte's line in the PDF text plus the following lines that carry age rows or the lab's note.
-        private static string? FindInText(KeyResult kr, string text)
+        // Fallback: the age table must START on the analyte's own line (lab table layout) and the block
+        // stops at the first line that names another analyte, a section marker, a blank line or a new table row.
+        private static string? FindInText(KeyResult kr, string text, List<string> otherNames)
         {
-            var name = (kr.Parameter ?? "").Split('(')[0].Trim();
+            var name = BaseName(kr.Parameter);
             if (name.Length < 2) return null;
             var lines = text.Replace("\r\n", "\n").Split('\n');
+            string? found = null;
             for (int i = 0; i < lines.Length; i++)
             {
-                if (lines[i].IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                var block = new List<string>();
-                int last = -1;
-                for (int j = i; j < Math.Min(lines.Length, i + 14); j++)
+                var at = lines[i].IndexOf(name, StringComparison.OrdinalIgnoreCase);
+                if (at < 0) continue;
+                var own = lines[i][(at + name.Length)..];
+                if (NamesOther(own, otherNames)) continue;
+                var firstRow = RowRx.Match(own);
+                if (!firstRow.Success) continue;
+
+                var block = new List<string> { own[firstRow.Index..].Trim() };
+                for (int j = i + 1; j < Math.Min(lines.Length, i + 14); j++)
                 {
                     var l = lines[j].Trim();
-                    if (j > i && (l.Length == 0 || Regex.IsMatch(l, @"^[A-Z]{2,6}$"))) break;
-                    if (RowRx.IsMatch(l)) last = j;
-                    else if (last >= 0 && (j - last > 6 || Regex.IsMatch(l, @"\S\s{3,}\S"))) break;
+                    if (l.Length == 0 || Regex.IsMatch(l, @"^[A-Z]{2,6}$")) break;
+                    var cut = FirstOther(l, otherNames);
+                    if (cut >= 0)
+                    {
+                        // Keep the lab note's tail ("…din acelasi ser.") but nothing of the next analyte / marker.
+                        var head = Regex.Replace(l[..cut], @"\s+[A-Z]{2,6}\s*$", "").Trim();
+                        if (head.Length > 0) block.Add(head);
+                        break;
+                    }
+                    if (!RowRx.IsMatch(l) && Regex.IsMatch(l, @"\S\s{3,}\S")) break;
                     block.Add(l);
                 }
-                if (last < 0) continue;
-                var joined = string.Join(" ", block);
-                var first = RowRx.Match(joined);
-                var result = joined[first.Index..].Trim();
-                // The specimen/method caption printed in the same column block is not part of the reference.
+                var result = string.Join(" ", block);
                 var caption = (kr.AnalyteLineRaw ?? "").Trim();
                 if (caption.Length > 3) result = result.Replace(caption, " ");
                 result = Regex.Replace(result, @"\b(?:Ser|Sange|Plasma|Urina)\s*/\s*[^≤<>]*?\([^)]*\)", " ");
-                if (ParseRows(result).Count >= 2) return Regex.Replace(result, @"\s+", " ");
+                result = Regex.Replace(result, @"\s+", " ").Trim();
+                if (ParseRows(result).Count < 2) continue;
+                if (found != null && found != result) return null; // ambiguous: two different tables → do nothing
+                found = result;
             }
-            return null;
+            return found;
         }
+
+        private static bool NamesOther(string line, List<string> otherNames) => FirstOther(line, otherNames) >= 0;
+
+        private static int FirstOther(string line, List<string> otherNames) =>
+            otherNames.Select(n => line.IndexOf(n, StringComparison.OrdinalIgnoreCase)).Where(i => i >= 0).DefaultIfEmpty(-1).Min();
 
         private static int? ParseAge(string? text)
         {
