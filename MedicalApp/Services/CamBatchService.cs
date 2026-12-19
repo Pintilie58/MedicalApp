@@ -423,6 +423,8 @@ namespace MedicalApp.Services
             catch (Exception ex) { _logger.LogWarning(ex, "CAM batch {Id}: ValueReferenceSwapGuard failed (keeping AI values)", batch.Id); }
             try { InrReferenceGuard.Apply(result, _logger); }
             catch (Exception ex) { _logger.LogWarning(ex, "CAM batch {Id}: InrReferenceGuard failed (keeping AI ranges)", batch.Id); }
+            try { TieredReferenceGuard.Apply(result, _logger); }
+            catch (Exception ex) { _logger.LogWarning(ex, "CAM batch {Id}: TieredReferenceGuard failed (keeping AI ranges)", batch.Id); }
 
             // 3c. CAM now uses the SAME LOINC matcher as the B2C interpretation
             // path (Python service: 128 canonical anchors + semantic embeddings).

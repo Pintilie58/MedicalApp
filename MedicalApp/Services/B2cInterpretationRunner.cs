@@ -467,6 +467,8 @@ namespace MedicalApp.Services
             catch (Exception swEx) { _logger.LogWarning(swEx, "ValueReferenceSwapGuard threw. Keeping the model's values."); }
             try { if (InrReferenceGuard.Apply(result, _logger) > 0) resultMutated = true; }
             catch (Exception inrEx) { _logger.LogWarning(inrEx, "InrReferenceGuard threw. Keeping the model's ranges."); }
+            try { if (TieredReferenceGuard.Apply(result, _logger) > 0) resultMutated = true; }
+            catch (Exception tEx) { _logger.LogWarning(tEx, "TieredReferenceGuard threw. Keeping the model's ranges."); }
 
             try
             {
