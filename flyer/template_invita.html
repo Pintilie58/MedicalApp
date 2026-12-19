@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF8F2; --ink:#2B302D; --mute:#5C6660; --sage:#7A9180; --sage-d:#4A5C50; --sage-dd:#3A4A40;
+  --sage-l:#EAF0EB; --coral:#E07A5F; --coral-cta:#C25436; --coral-s:#FCEEEB; --line:rgba(43,48,45,.12);
+}
+@page{ size:154mm 216mm; margin:0; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body{ font-family:'Plus Jakarta Sans',sans-serif; color:var(--ink); font-size:8.2pt; line-height:1.45; }
+.page{ width:154mm; height:216mm; position:relative; overflow:hidden; background:var(--bg); page-break-after:always; }
+.safe{ position:absolute; inset:0; padding:11mm 11mm 0 11mm; }
+h1,h2,h3,.brand,.num{ font-family:'Outfit',sans-serif; }
+.ico{ display:inline-flex; width:5.2mm; height:5.2mm; }
+.ico svg{ width:100%; height:100%; }
+.brand{ display:flex; align-items:center; gap:2.2mm; font-weight:700; font-size:11pt; letter-spacing:-.01em; }
+.mark{ width:7.5mm; height:7.5mm; border-radius:2mm; background:linear-gradient(135deg,#657A6B,var(--sage-d));
+  color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:8.5pt; font-weight:700; }
+.topbar{ display:flex; justify-content:space-between; align-items:center; }
+.chip{ font-size:6.8pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--sage-d);
+  background:var(--sage-l); border-radius:99px; padding:1.2mm 3mm; }
+.blob{ position:absolute; border-radius:50%; filter:blur(0); }
+
+
+.i-blob1{ width:100mm; height:100mm; right:-34mm; top:-36mm; background:var(--coral-s); }
+.i-blob2{ width:46mm; height:46mm; left:-18mm; top:118mm; background:var(--sage-l); }
+.chip.c{ color:var(--coral-cta); background:#fff; border:0.3mm solid rgba(194,84,54,.3); }
+.eyebrow{ margin-top:5.5mm; font-size:7.2pt; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--coral-cta); }
+.i-h1{ margin-top:1.6mm; font-size:29pt; line-height:1; font-weight:800; letter-spacing:-.03em; }
+.i-h1 em{ font-style:normal; color:var(--coral-cta); }
+.lead{ margin-top:2.4mm; font-size:8.7pt; color:var(--mute); max-width:122mm; }
+.duo{ margin-top:3.5mm; display:grid; grid-template-columns:1fr 1fr; gap:3.5mm; }
+.ben{ border-radius:4.5mm; padding:3.6mm 4mm; position:relative; overflow:hidden; }
+.ben.f{ background:#fff; border:0.3mm solid var(--line); }
+.ben.y{ background:var(--sage-d); color:#fff; }
+.ben .k{ font-size:6.8pt; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--coral-cta); }
+.ben.y .k{ color:#F4B9A6; }
+.ben b{ display:block; margin-top:1mm; font-family:'Outfit'; font-size:22pt; line-height:1; font-weight:800; }
+.ben.f b{ color:var(--coral-cta); }
+.ben p{ margin-top:1.4mm; font-size:7.5pt; line-height:1.35; }
+.ben.f p{ color:var(--mute); }
+.ben .ico{ position:absolute; right:3mm; top:3mm; width:7mm; height:7mm; opacity:.18; }
+.sec-t{ margin-top:3.4mm; font-size:12pt; font-weight:700; letter-spacing:-.01em; }
+.steps{ margin-top:2.6mm; display:grid; grid-template-columns:repeat(4,1fr); gap:2.6mm; }
+.step{ background:#fff; border:0.3mm solid var(--line); border-radius:3.5mm; padding:2.6mm; }
+.step .n{ display:flex; align-items:center; justify-content:space-between; }
+.step .num{ width:6.5mm; height:6.5mm; border-radius:50%; background:var(--coral-cta); color:#fff; font-weight:700; font-size:8.5pt; display:flex; align-items:center; justify-content:center; }
+.step .ico{ color:var(--sage-d); width:4.8mm; height:4.8mm; }
+.step h3{ margin-top:2mm; font-size:8pt; line-height:1.2; font-weight:600; }
+.step p{ margin-top:1mm; font-size:6.7pt; color:var(--mute); line-height:1.35; }
+.ex{ margin-top:3mm; display:grid; grid-template-columns:1fr 44mm; gap:3.5mm; }
+.exbox{ background:var(--coral-s); border:0.3mm solid rgba(194,84,54,.25); border-radius:4mm; padding:3mm 3.6mm; }
+.exbox .k{ font-size:6.8pt; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--coral-cta); }
+.exbox .row{ margin-top:1.2mm; display:flex; align-items:center; gap:2mm; font-size:7.6pt; }
+.exbox .row .ico{ width:4.2mm; height:4.2mm; color:var(--coral-cta); flex:none; }
+.exbox .row s{ color:var(--mute); }
+.exbox .row b{ font-family:'Outfit'; font-size:9pt; }
+.perks{ display:flex; flex-direction:column; gap:2mm; }
+.perk{ flex:1; background:#fff; border:0.3mm solid var(--line); border-radius:3.5mm; padding:2mm 2.6mm; display:flex; gap:2mm; align-items:center; }
+.perk .ico{ width:5mm; height:5mm; color:var(--sage-d); flex:none; }
+.perk.c .ico{ color:var(--coral-cta); }
+.perk div{ font-size:6.8pt; line-height:1.3; color:var(--mute); }
+.perk div b{ display:block; font-family:'Outfit'; font-size:8.4pt; color:var(--ink); }
+.rules{ margin-top:2.4mm; font-size:6.3pt; color:var(--mute); line-height:1.4; }
+.rules b{ color:var(--ink); }
+.cta{ position:absolute; left:0; right:0; bottom:0; height:30mm; background:var(--sage-d); color:#fff; padding:4mm 11mm 6mm; display:flex; align-items:center; gap:6mm; }
+.cta .qr{ width:21mm; height:21mm; background:#fff; border-radius:3mm; padding:2mm; flex:none; }
+.cta .qr svg{ width:100%; height:100%; }
+.cta h2{ font-size:13pt; line-height:1.1; font-weight:700; }
+.cta .url{ margin-top:1.8mm; display:inline-block; font-family:'Outfit'; font-weight:700; font-size:11.5pt; color:#fff; background:var(--coral-cta); border-radius:99px; padding:1.2mm 4mm; }
+.cta p{ margin-top:1.8mm; font-size:6.8pt; opacity:.85; line-height:1.35; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="blob i-blob1"></div>
+  <div class="blob i-blob2"></div>
+  <div class="safe">
+    <div class="topbar">
+      <div class="brand"><span class="mark">M+</span>MyMedicalApp.NET</div>
+      <span class="chip c">NOU · Program de recomandare</span>
+    </div>
+
+    <div class="eyebrow">Pentru toți utilizatorii MyMedicalApp.NET</div>
+    <h1 class="i-h1">Invită și <em>câștigă!</em></h1>
+    <p class="lead">Recomandă MyMedicalApp prietenilor, familiei sau colegilor. Ei își înțeleg analizele mai ieftin, iar tu primești credite bonus — pentru fiecare prieten, fără limită.</p>
+
+    <div class="duo">
+      <div class="ben f"><span class="ico">{{user-plus}}</span><div class="k">Prietenul tău primește</div><b>−25%</b><p>reducere la <strong>primul pachet de credite</strong>, aplicată automat când își face cont cu linkul tău.</p></div>
+      <div class="ben y"><span class="ico">{{gift}}</span><div class="k">Tu primești</div><b>+25%</b><p>credite bonus din creditele cumpărate de prieten — minimum 1, maximum 20 pentru fiecare prieten.</p></div>
+    </div>
+
+    <h2 class="sec-t">Cum funcționează, în 4 pași</h2>
+    <div class="steps">
+      <div class="step"><div class="n"><span class="num">1</span><span class="ico">{{link}}</span></div><h3>Ia-ți linkul personal</h3><p>Apasă „Invită și câștigă” în bara de sus, sub e-mailul tău. Acolo sunt linkul și codul tău.</p></div>
+      <div class="step"><div class="n"><span class="num">2</span><span class="ico">{{share-2}}</span></div><h3>Trimite-l prietenilor</h3><p>Pe WhatsApp, Facebook, Messenger, e-mail sau SMS — sau descarcă invitația.</p></div>
+      <div class="step"><div class="n"><span class="num">3</span><span class="ico">{{credit-card}}</span></div><h3>Prietenul cumpără −25%</h3><p>Își face cont cu linkul tău și cumpără primul pachet cu reducere.</p></div>
+      <div class="step"><div class="n"><span class="num">4</span><span class="ico">{{coins}}</span></div><h3>Tu primești bonusul</h3><p>Creditele bonus intră în cont, plus un e-mail, imediat ce plata este confirmată.</p></div>
+    </div>
+
+    <div class="ex">
+      <div class="exbox">
+        <div class="k">Exemplu</div>
+        <div class="row"><span class="ico">{{user-plus}}</span><div>Prietenul cumpără pachetul <b>Super — 18 credite</b></div></div>
+        <div class="row"><span class="ico">{{credit-card}}</span><div>Plătește <b>29 €</b> în loc de <s>39 €</s></div></div>
+        <div class="row"><span class="ico">{{gift}}</span><div>Tu primești <b>+5 credite bonus</b> (25% din 18, rotunjit)</div></div>
+        <div class="row"><span class="ico">{{infinity}}</span><div>Invită 10 prieteni → până la <b>200 de credite</b> bonus</div></div>
+      </div>
+      <div class="perks">
+        <div class="perk c"><span class="ico">{{trophy}}</span><div><b>Peste 10 prieteni plătitori?</b>Primești și un bonus financiar de la MyMedicalApp.</div></div>
+        <div class="perk"><span class="ico">{{users}}</span><div><b>Pentru toate modulele</b>Persoane fizice, Cabinete și Clinici.</div></div>
+      </div>
+    </div>
+
+    <p class="rules"><b>Reguli:</b> reducerea de 25% se acordă o singură dată, la prima cumpărare a prietenului. Bonusul se acordă pentru fiecare prieten nou, după plata confirmată, și nu se acordă dacă plata se face cu același card ca al tău. Detalii în Termeni și condiții.</p>
+  </div>
+
+  <div class="cta">
+    <div class="qr">{{qr}}</div>
+    <div>
+      <h2>Intră în cont și apasă „Invită și câștigă”.</h2>
+      <span class="url">www.MyMedicalApp.Net</span>
+      <p>Nu ai încă cont? Scanează codul QR, creează-ți contul gratuit și începe să inviți.</p>
+    </div>
+  </div>
+</section>
+</body>
+</html>
