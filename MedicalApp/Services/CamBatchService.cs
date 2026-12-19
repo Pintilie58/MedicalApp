@@ -419,6 +419,8 @@ namespace MedicalApp.Services
 
             try { AgeBandedRangeResolver.Resolve(result, null, _logger, camTextForAge); }
             catch (Exception ex) { _logger.LogWarning(ex, "CAM batch {Id}: AgeBandedRangeResolver failed (keeping AI ranges)", batch.Id); }
+            try { ValueReferenceSwapGuard.Apply(result, camTextForAge, _logger); }
+            catch (Exception ex) { _logger.LogWarning(ex, "CAM batch {Id}: ValueReferenceSwapGuard failed (keeping AI values)", batch.Id); }
             try { InrReferenceGuard.Apply(result, _logger); }
             catch (Exception ex) { _logger.LogWarning(ex, "CAM batch {Id}: InrReferenceGuard failed (keeping AI ranges)", batch.Id); }
 

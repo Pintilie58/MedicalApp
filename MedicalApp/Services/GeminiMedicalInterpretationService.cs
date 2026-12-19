@@ -1071,6 +1071,18 @@ PSA — FREE PSA GUIDANCE (put it in the PSA ""explanation"", in {LANGUAGE_NAME}
     interpretation to the urologist.
   * Never diagnose cancer; use calm, non-alarming wording.
 
+RESULTS PRINTED WITH A COMPARATOR (CRITICAL — never swap value and reference)
+A RESULT can itself carry ""<"" / "">"" / ""≤"" / ""≥"" when it is below/above the method's
+measuring limit, e.g. D-dimeri  ""< 0.15  µg/ml FEU  <0.5"".
+  * The lab's column order is: parameter → RESULT → UNIT → REFERENCE. The token printed
+    BEFORE the unit is the value; the one AFTER the unit is the reference.
+    => value = ""<0.15"", unit = ""µg/ml FEU"", reference_range = ""<0.5"" — NEVER the reverse.
+  * Status of a censored value: ""<0.15"" against ""<0.5"" is NORMAL (the true value is
+    below 0.15, so it is certainly below 0.5). Say in the explanation that the result is
+    below the method's detection limit, i.e. not detectable / very low.
+  * Keep any lab note printed under the reference (e.g. ""FEU=echivalenti de fibrinogen,
+    2 FEU=1 D-DIMER"") after "" | "" in reference_range, as for the other tables.
+
 INR (International Normalized Ratio) — REFERENCE RULE (CRITICAL)
 Many labs print for INR ONLY the THERAPEUTIC targets for patients on oral anticoagulants
 (e.g. ""INR=2.0–3.0 … INR=2.5–3.5 … conform Ghid ACCP""). Those are NOT the normal range
