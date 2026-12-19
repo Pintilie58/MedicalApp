@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF8F2; --ink:#2B302D; --mute:#5C6660; --sage:#7A9180; --sage-d:#4A5C50; --sage-dd:#3A4A40; --sage-l:#EAF0EB;
+  --g:#2E7D4F; --g-d:#2E4A37; --g-l:#E3F1E7; --coral-cta:#C25436; --coral-s:#FCEEEB; --amber:#C77700; --line:rgba(43,48,45,.12);
+}
+@page{ size:154mm 216mm; margin:0; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body{ font-family:'Plus Jakarta Sans',sans-serif; color:var(--ink); font-size:8.2pt; line-height:1.45; }
+.page{ width:154mm; height:216mm; position:relative; overflow:hidden; background:var(--bg); page-break-after:always; }
+.safe{ position:absolute; inset:0; padding:11mm 11mm 0 11mm; }
+h1,h2,h3,.brand{ font-family:'Outfit',sans-serif; }
+.ico{ display:inline-flex; width:5mm; height:5mm; }
+.ico svg{ width:100%; height:100%; }
+.brand{ display:flex; align-items:center; gap:2.2mm; font-weight:700; font-size:11pt; letter-spacing:-.01em; }
+.mark{ width:7.5mm; height:7.5mm; border-radius:2mm; background:linear-gradient(135deg,#657A6B,var(--sage-d)); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:8.5pt; font-weight:700; }
+.topbar{ display:flex; justify-content:space-between; align-items:center; }
+.chip{ font-size:6.8pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--g); background:var(--g-l); border-radius:99px; padding:1.2mm 3mm; border:0.3mm solid rgba(46,125,79,.25); }
+.blob{ position:absolute; border-radius:50%; }
+.sticker{ display:inline-block; margin-top:7mm; transform:rotate(-3deg); background:linear-gradient(135deg,var(--g),#3fa56a); color:#fff; font-family:'Outfit'; font-weight:800; font-style:italic; font-size:15pt; padding:1.8mm 5mm; border-radius:2.4mm; box-shadow:0 1.4mm 3.5mm rgba(46,125,79,.35); }
+.h1{ margin-top:4mm; font-size:25pt; line-height:1.03; font-weight:800; letter-spacing:-.025em; }
+.h1 em{ font-style:normal; color:var(--g); }
+.lead{ margin-top:2.6mm; font-size:8.8pt; color:var(--mute); max-width:124mm; }
+.card{ margin-top:5mm; background:#fff; border:0.5mm solid var(--g); border-radius:4.5mm; padding:4mm 5mm 3.4mm; position:relative; box-shadow:0 2.4mm 6mm rgba(74,92,80,.12); }
+.card .tag{ position:absolute; top:-2.8mm; left:5mm; background:var(--amber); color:#fff; font-weight:700; font-size:6.8pt; padding:.5mm 2.8mm; border-radius:99px; }
+.ages{ display:flex; align-items:flex-end; gap:5mm; font-family:'Outfit'; }
+.ages span{ display:block; font-family:'Plus Jakarta Sans'; font-size:6.8pt; color:var(--mute); }
+.ages b{ font-size:26pt; line-height:1; font-weight:800; }
+.ages .g{ color:var(--g); } .ages .ar{ font-size:18pt; color:var(--sage); padding-bottom:1mm; }
+.ages .d{ margin-left:auto; align-self:center; background:var(--g); color:#fff; font-weight:800; font-size:11pt; padding:1.2mm 4mm; border-radius:99px; }
+.band{ position:relative; height:2.4mm; background:#E5EAE6; border-radius:2mm; margin:4mm 1mm 1mm; }
+.fill{ position:absolute; left:30%; width:32%; top:0; bottom:0; background:var(--g); border-radius:2mm; }
+.dot{ position:absolute; top:-1.1mm; width:4.6mm; height:4.6mm; border-radius:50%; border:0.7mm solid #fff; transform:translateX(-50%); }
+.d1{ left:30%; background:var(--g); } .d2{ left:62%; background:var(--sage-d); }
+.enc{ margin-top:2.4mm; font-size:8.2pt; font-weight:700; color:var(--g-d); }
+.rows{ margin-top:2mm; display:grid; grid-template-columns:repeat(3,1fr); gap:2mm; }
+.rows div{ background:var(--bg); border-radius:2mm; padding:1.3mm 2.2mm; font-size:6.8pt; display:flex; justify-content:space-between; gap:1mm; }
+.rows b{ font-family:'Outfit'; } .rows .p{ color:var(--g); } .rows .m{ color:var(--amber); }
+.note{ margin-top:1.6mm; font-size:6.2pt; color:var(--mute); font-style:italic; }
+.sec-t{ margin-top:5mm; font-size:12pt; font-weight:700; letter-spacing:-.01em; }
+.why{ margin-top:2.4mm; display:grid; grid-template-columns:1fr 1fr; gap:1.6mm 4mm; }
+.why div{ display:flex; gap:2mm; font-size:7.4pt; line-height:1.32; }
+.why .ico{ flex:none; width:4mm; height:4mm; color:var(--g); margin-top:.2mm; }
+.motto{ margin-top:3.6mm; font-family:'Outfit'; font-size:10pt; font-weight:700; font-style:italic; color:var(--g-d); border-left:1.2mm solid var(--g); padding-left:3mm; }
+.cta{ position:absolute; left:0; right:0; bottom:0; height:33mm; background:var(--g-d); color:#fff; padding:5mm 11mm 7mm; display:flex; align-items:center; gap:6mm; }
+.cta .qr{ width:24mm; height:24mm; background:#fff; border-radius:3mm; padding:2mm; flex:none; }
+.cta .qr svg{ width:100%; height:100%; }
+.cta h2{ font-size:13.5pt; line-height:1.1; font-weight:700; }
+.cta .url{ margin-top:1.8mm; display:inline-block; font-family:'Outfit'; font-weight:700; font-size:11.5pt; color:#fff; background:var(--coral-cta); border-radius:99px; padding:1.2mm 4mm; }
+.cta p{ margin-top:1.8mm; font-size:6.8pt; opacity:.85; line-height:1.35; }
+
+/* VERSO */
+.v-h2{ margin-top:5mm; font-size:17pt; line-height:1.08; font-weight:700; letter-spacing:-.02em; }
+.v-lead{ margin-top:1.8mm; font-size:8pt; color:var(--mute); }
+.markers{ margin-top:3mm; display:grid; grid-template-columns:repeat(3,1fr); gap:2mm; }
+.mk{ background:#fff; border:0.3mm solid var(--line); border-radius:3mm; padding:1.8mm 2.4mm; display:flex; gap:1.8mm; }
+.mk .c{ flex:none; width:4.6mm; height:4.6mm; border-radius:50%; background:var(--g-l); color:var(--g); display:flex; align-items:center; justify-content:center; }
+.mk .c .ico{ width:3mm; height:3mm; }
+.mk b{ display:block; font-family:'Outfit'; font-size:8.2pt; line-height:1.15; }
+.mk small{ display:block; margin-top:.4mm; font-size:6.1pt; color:var(--mute); line-height:1.28; }
+.add{ margin-top:2.6mm; background:var(--g-l); border-radius:3mm; padding:2mm 3mm; font-size:7.3pt; font-weight:600; color:var(--g-d); line-height:1.35; }
+.two{ margin-top:3.6mm; display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+.box{ background:#fff; border:0.3mm solid var(--line); border-radius:3.5mm; padding:2.8mm 3.2mm; }
+.box h3{ display:flex; align-items:center; gap:1.8mm; font-size:9.4pt; font-weight:700; }
+.box h3 .ico{ width:4.4mm; height:4.4mm; color:var(--coral-cta); }
+.box ul{ list-style:none; margin-top:1.6mm; display:flex; flex-direction:column; gap:1.1mm; }
+.box li{ display:flex; gap:1.6mm; font-size:6.8pt; line-height:1.32; color:var(--mute); }
+.box li::before{ content:""; flex:none; width:1.4mm; height:1.4mm; border-radius:50%; background:var(--g); margin-top:1.1mm; }
+.box ol{ list-style:none; margin-top:1.6mm; display:flex; flex-direction:column; gap:1.4mm; counter-reset:s; }
+.box ol li::before{ counter-increment:s; content:counter(s); width:4.2mm; height:4.2mm; margin-top:0; background:var(--coral-cta); color:#fff; font-family:'Outfit'; font-weight:700; font-size:6.4pt; display:flex; align-items:center; justify-content:center; }
+.box ol li b{ color:var(--ink); }
+.about{ margin:4mm -11mm 0; background:var(--sage-dd); color:#fff; padding:3.6mm 11mm; display:grid; grid-template-columns:7mm 1fr; gap:3mm; }
+.about .ico{ width:6mm; height:6mm; color:#9FD3B0; }
+.about h3{ font-size:9.6pt; font-weight:700; }
+.about p{ margin-top:1mm; font-size:6.7pt; line-height:1.38; opacity:.9; }
+.foot{ position:absolute; left:11mm; right:11mm; bottom:7mm; display:flex; align-items:center; gap:4mm; }
+.foot .qr{ width:19mm; height:19mm; flex:none; background:#fff; border-radius:2mm; padding:1.4mm; border:0.3mm solid var(--line); }
+.foot .qr svg{ width:100%; height:100%; }
+.foot .site{ font-family:'Outfit'; font-size:11pt; font-weight:700; }
+.foot .site small{ font-family:'Plus Jakarta Sans'; font-size:7pt; font-weight:500; color:var(--mute); margin-left:1.5mm; }
+.disc{ margin-top:1mm; font-size:6.2pt; color:var(--mute); font-style:italic; line-height:1.35; }
+</style>
+</head>
+<body>
+
+<!-- ============ FAȚĂ ============ -->
+<section class="page">
+  <div class="blob" style="width:96mm;height:96mm;right:-32mm;top:-34mm;background:var(--g-l)"></div>
+  <div class="blob" style="width:42mm;height:42mm;left:-16mm;top:128mm;background:var(--coral-s)"></div>
+  <div class="safe">
+    <div class="topbar">
+      <div class="brand"><span class="mark">M+</span>MyMedicalApp.NET</div>
+      <span class="chip">Metoda PhenoAge</span>
+    </div>
+    <span class="sticker">✨ NOU!! Vârsta biologică!</span>
+    <h1 class="h1">Cât de <em>tânăr</em> este, de fapt, organismul tău?</h1>
+    <p class="lead">Vârsta din buletin îți spune câți ani ai trăit. Vârsta biologică îți oferă indicii despre cum a îmbătrânit organismul tău. O calculăm din 9 analize uzuale de sânge și vârsta ta, prin metoda științifică PhenoAge (Levine, 2018).</p>
+
+    <div class="card">
+      <span class="tag">Exemplu de rezultat</span>
+      <div class="ages">
+        <div><span>Vârsta din buletin</span><b>68</b></div>
+        <div class="ar">→</div>
+        <div><span>Vârsta biologică</span><b class="g">49,7</b></div>
+        <div class="d">−18,3 ani</div>
+      </div>
+      <div class="band"><div class="fill"></div><span class="dot d1"></span><span class="dot d2"></span></div>
+      <div class="enc">Organismul tău pare cu 18,3 ani mai tânăr decât vârsta din buletin.</div>
+      <div class="rows">
+        <div>Limfocite % <b class="p">−7,3 ani</b></div>
+        <div>RDW-CV <b class="p">−2,7 ani</b></div>
+        <div>CRP <b class="m">+1,5 ani</b></div>
+      </div>
+      <p class="note">Vezi și cât contribuie fiecare marker. Exemplu ilustrativ, cu valori fictive.</p>
+    </div>
+
+    <h2 class="sec-t">Compararea celor două vârste te poate ajuta:</h2>
+    <div class="why">
+      <div><span class="ico">{{check}}</span>Să înțelegi mai bine starea generală de sănătate.</div>
+      <div><span class="ico">{{check}}</span>Să identifici semnale asociate îmbătrânirii biologice premature.</div>
+      <div><span class="ico">{{check}}</span>Să conștientizezi potențialele riscuri pentru sănătate.</div>
+      <div><span class="ico">{{check}}</span>Să urmărești impactul schimbărilor stilului de viață.</div>
+      <div><span class="ico">{{check}}</span>Să monitorizezi evoluția sănătății tale în timp.</div>
+      <div><span class="ico">{{check}}</span>Să iei decizii mai bine informate, împreună cu medicul tău.</div>
+    </div>
+    <div class="motto">Obiectivul nu este doar să trăim mai mult, ci să trăim mai mult timp sănătoși.</div>
+  </div>
+
+  <div class="cta">
+    <div class="qr">{{qr-bio}}</div>
+    <div>
+      <h2>Încarcă buletinul de analize și află-ți vârsta biologică.</h2>
+      <span class="url">www.MyMedicalApp.Net</span>
+      <p>Calculată automat la interpretare, când buletinul conține toți cei 9 markeri. Scanează codul QR pentru prezentarea completă.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VERSO ============ -->
+<section class="page">
+  <div class="blob" style="width:70mm;height:70mm;left:-28mm;top:-26mm;background:var(--g-l)"></div>
+  <div class="safe">
+    <div class="topbar">
+      <div class="brand"><span class="mark">M+</span>MyMedicalApp.NET</div>
+      <span class="chip">Vârsta biologică</span>
+    </div>
+
+    <h2 class="v-h2">Cei 9 markeri din analizele de sânge</h2>
+    <p class="v-lead">Analize uzuale, pe care orice laborator le face. Le ceri o singură dată, la aceeași recoltare.</p>
+    <div class="markers">
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>Albumină</b><small>Biochimie – albumină serică</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>Creatinină</b><small>Biochimie – creatinină serică</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>Glucoză</b><small>Glicemie à jeun (glucoză serică)</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>CRP</b><small>Proteina C reactivă – de preferat hs-CRP</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>Fosfatază alcalină</b><small>Biochimie – fosfatază alcalină (ALP)</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>Leucocite</b><small>Hemoleucogramă – număr total de leucocite</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>Limfocite %</b><small>Hemoleucogramă cu formulă leucocitară</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>VEM (MCV)</b><small>Hemoleucogramă completă – VEM</small></div></div>
+      <div class="mk"><span class="c"><span class="ico">{{check}}</span></span><div><b>RDW-CV</b><small>Hemoleucogramă completă – RDW-CV (%)</small></div></div>
+    </div>
+    <div class="add">Adaugă acești 9 markeri la celelalte analize din buletinul tău — nu este nevoie de un buletin separat. Îți recomandăm să ai pe același buletin și alți markeri importanți (colesterol, VSH etc.), pentru o evaluare completă.</div>
+
+    <div class="two">
+      <div class="box">
+        <h3><span class="ico">{{droplet}}</span>Înainte de recoltare</h3>
+        <ul>
+          <li>Vino pe nemâncate (8–12 ore fără mâncare; apa este permisă).</li>
+          <li>Toate analizele din aceeași recoltare de sânge.</li>
+          <li>Cere RDW-CV în % (nu doar RDW-SD în fL).</li>
+          <li>Evită efortul intens și alcoolul cu 24 de ore înainte; amână recoltarea dacă ai o răceală sau o infecție.</li>
+          <li>Verifică să apară pe buletin data nașterii sau vârsta ta.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3><span class="ico">{{sparkles}}</span>Cum funcționează</h3>
+        <ol>
+          <li><div><b>Printează Fișa pentru laborator</b> de pe www.MyMedicalApp.Net și arat-o la recoltare.</div></li>
+          <li><div><b>Încarcă buletinul PDF</b> în contul tău, ca la orice interpretare.</div></li>
+          <li><div><b>Primești vârsta biologică</b> în raport, pe ecran, în PDF și pe e-mail, cu contribuția fiecărui marker.</div></li>
+          <li><div><b>Repetă peste câteva luni</b> și vezi cum o influențează schimbările stilului de viață.</div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="about">
+      <span class="ico">{{graduation-cap}}</span>
+      <div>
+        <h3>Despre metoda PhenoAge</h3>
+        <p>Dezvoltată de echipa dr. Morgan E. Levine, cu prof. Steve Horvath (UCLA) și Institutul Național pentru Îmbătrânire din SUA (NIA). Publicată în 2018 în revista Aging (Levine ME și colab., Aging 2018;10(4):573–591). Construită pe datele a aproape 10.000 de adulți din studiul american NHANES III, urmăriți aproximativ 23 de ani, și validată pe un grup separat (NHANES IV). Este unul dintre cei mai citați indicatori de vârstă biologică din literatura științifică.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="qr">{{qr-bio}}</div>
+    <div style="flex:1">
+      <div class="site">www.MyMedicalApp.Net<small>contact@mymedicalapp.net</small></div>
+      <p class="disc">Vârsta biologică PhenoAge este o estimare statistică, nu un diagnostic medical și nici o predicție individuală a duratei vieții. Discută întotdeauna rezultatele cu medicul tău.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

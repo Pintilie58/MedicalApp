@@ -15,7 +15,7 @@ def icon(m):
 
 (root / "flyer.html").write_text(re.sub(r"\{\{([a-z0-9-]+)\}\}", icon, html))
 
-out = root / "out"; out.mkdir(exist_ok=True)
+out = root
 pdf = out / "MyMedicalApp_Flyer_A5_tipar.pdf"
 subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
                 "--virtual-time-budget=15000", f"--print-to-pdf={pdf}", f"file://{root/'flyer.html'}"], check=True,
@@ -29,4 +29,4 @@ for i, side in ((1, "fata"), (2, "verso")):
     im.save(out / f"MyMedicalApp_Flyer_{side}_HD.png")
     im.resize((1240, round(1240 * im.height / im.width)), Image.LANCZOS).save(out / f"MyMedicalApp_Flyer_{side}_WhatsApp.png", optimize=True)
     src.unlink()
-print(sorted(p.name for p in out.iterdir()))
+(root / "flyer.html").unlink(); print(sorted(p.name for p in out.glob("*.p*")))

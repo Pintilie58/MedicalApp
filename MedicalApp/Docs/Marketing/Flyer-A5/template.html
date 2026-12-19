@@ -94,7 +94,7 @@ h1,h2,h3,.brand,.num{ font-family:'Outfit',sans-serif; }
 .foot .site small{ font-family:'Plus Jakarta Sans'; font-size:7pt; font-weight:500; color:var(--mute); margin-left:1.5mm; }
 .disc{ margin-top:1mm; font-size:6.2pt; color:var(--mute); font-style:italic; }
 /* NEW: biological age */
-.eyebrow-row{ margin-top:9mm; display:flex; align-items:center; justify-content:space-between; gap:4mm; }
+.eyebrow-row{ margin-top:9mm; display:flex; align-items:center; justify-content:flex-start; gap:5mm; }
 .eyebrow-row .eyebrow{ margin-top:0; }
 .bio-sticker{ display:inline-block; transform:rotate(-4deg); background:linear-gradient(135deg,#2E7D4F,#3fa56a); color:#fff; font-family:'Outfit',sans-serif;
   font-weight:800; font-style:italic; font-size:13pt; padding:1.6mm 4.5mm; border-radius:2.2mm; box-shadow:0 1.4mm 3.5mm rgba(46,125,79,.35); white-space:nowrap; }
@@ -109,6 +109,17 @@ h1,h2,h3,.brand,.num{ font-family:'Outfit',sans-serif; }
 .bio .q{ text-align:center; font-size:5.8pt; color:var(--sage-d); font-weight:700; line-height:1.2; }
 .bio .q .box{ width:18mm; height:18mm; padding:1.2mm; border:0.3mm solid var(--line); border-radius:2mm; background:#fff; }
 .bio .q svg{ width:100%; height:100%; }
+.newref{ position:absolute; top:4mm; right:6mm; width:28mm; height:28mm; border-radius:50%; background:var(--coral-cta); color:#fff;
+  transform:rotate(9deg); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  box-shadow:0 2mm 5mm rgba(194,84,54,.35); border:0.8mm dashed rgba(255,255,255,.7); z-index:3; }
+.newref .ico{ width:5mm; height:5mm; }
+.newref b{ font-family:'Outfit'; font-size:10.5pt; line-height:1; letter-spacing:.02em; margin-top:.5mm; }
+.newref span{ font-family:'Outfit'; font-weight:700; font-size:7.6pt; line-height:1.05; margin-top:.5mm; }
+.newref small{ font-size:5pt; font-weight:600; opacity:.95; margin-top:.8mm; line-height:1.2; }
+.refstrip{ margin-top:2mm; display:flex; align-items:center; gap:2.5mm; background:var(--coral-s); border:0.3mm solid rgba(194,84,54,.25);
+  border-radius:3mm; padding:1.2mm 3mm; font-size:6.7pt; line-height:1.32; color:var(--ink); }
+.refstrip .ico{ flex:none; width:5mm; height:5mm; color:var(--coral-cta); }
+.refstrip b{ font-family:'Outfit'; color:var(--coral-cta); }
 </style>
 </head>
 <body>
@@ -117,10 +128,10 @@ h1,h2,h3,.brand,.num{ font-family:'Outfit',sans-serif; }
 <section class="page">
   <div class="blob f-blob1"></div>
   <div class="blob f-blob2"></div>
+  <div class="newref"><span class="ico">{{gift}}</span><b>NOU!</b><span>Invită și<br>câștigă!</span><small>−25% prietenului<br>+25% credite ție</small></div>
   <div class="safe">
     <div class="topbar">
       <div class="brand"><span class="mark">M+</span>MyMedicalApp.NET</div>
-      <span class="chip">AI medical · 30+ limbi</span>
     </div>
 
     <div class="eyebrow-row"><div class="eyebrow">Pentru tine și familia ta</div><span class="bio-sticker">✨ NOU!! Vârsta biologică!</span></div>
@@ -191,6 +202,8 @@ h1,h2,h3,.brand,.num{ font-family:'Outfit',sans-serif; }
       <div class="feat"><span class="ic"><span class="ico">{{message-circle-question}}</span></span><div><h3>Întrebări pentru medic</h3><p>Pleci la consult pregătit, cu întrebările potrivite.</p></div></div>
       <div class="feat c"><span class="ic"><span class="ico">{{users}}</span></span><div><h3>Profile de familie</h3><p>Tu, partenerul, copiii și părinții — într-un singur cont.</p></div></div>
     </div>
+
+    <div class="refstrip"><span class="ico">{{gift}}</span><div><b>NOU! Invită și câștigă:</b> prietenul tău primește <b>25% reducere</b> la primul pachet de credite, iar tu primești <b>+25% credite bonus</b> din creditele cumpărate de el — pentru fiecare prieten, fără limită.</div></div>
 
     <div class="bio">
       <span class="new">NOU!!</span>
