@@ -25,6 +25,20 @@
                     </li>
                 }
             </ol>
+            <div class="text-center mt-4">
+                <a href="@Url.Action("Index", "Home")" id="terms-back-btn" class="btn btn-success rounded-pill px-5" data-testid="terms-back-btn">&larr; @Loc.T("TermsBack")</a>
+            </div>
         </div>
     </section>
 </div>
+<script>
+    // Opened in its own tab from the app: close it so the user is back on the original tab; otherwise go back in history.
+    document.getElementById('terms-back-btn').addEventListener('click', function (e) {
+        e.preventDefault();
+        var href = this.href;
+        if (window.opener && !window.opener.closed) { window.close(); }
+        else if (history.length > 1 && document.referrer) { history.back(); return; }
+        else { window.close(); }
+        setTimeout(function () { window.location.href = href; }, 250);
+    });
+</script>
